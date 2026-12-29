@@ -9,4 +9,12 @@ python3 tools/lnd_check_v12.py --estricto examples/es/hello.lnd
 python3 tools/pruebas_v12.py
 ```
 
-Python 3, sin dependencias. Para ver un `.lnd` en el navegador: [conocimiento.wiki](https://github.com/vikingux/conocimiento-wiki). Licencia: [Apache-2.0](LICENSE). Contacto: [info@conocimiento.wiki](mailto:info@conocimiento.wiki).
+Python 3, sin dependencias. **Home interactivo (Novatos / Vibecoders y Técnico, offline, CSP hermética):** [index.html](index.html). Para ver un `.lnd` en el navegador: [conocimiento.wiki](https://github.com/vikingux/conocimiento-wiki).
+
+### Nuevos ejemplos destacados (lnd-1.2)
+
+- **Casa y hogar (sencillo)**: [examples/es/hogar-rutina-gastos.lnd](examples/es/hogar-rutina-gastos.lnd) — compras, garantías, vacunas de mascota y menú semanal.
+- **Viaje familiar con vista segura**: [examples/es/estudio-y-viaje-familiar.lnd](examples/es/estudio-y-viaje-familiar.lnd) — presupuesto privado podado para `vista_ninos`.
+- **Rotación de claves sin exponer secretos (técnico)**: [examples/es/rotacion-claves-infra.lnd](examples/es/rotacion-claves-infra.lnd) — `@baul` + `politica_aad:` + saga + mediación ciega MCP.
+
+Licencia: [Apache-2.0](LICENSE). Contacto: [info@conocimiento.wiki](mailto:info@conocimiento.wiki).

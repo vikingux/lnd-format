@@ -1,0 +1,90 @@
+# Rotación Autónoma de Claves de Infraestructura Sin Exponer Secretos
+Caso estrella técnico: el agente ejecuta el flujo de rotación de credenciales de producción usando `@baul` (`age-v1-armor`), `handle_id: vault://…`, `politica_aad:` y mediación ciega MCP — el LLM **nunca** ve la clave ni la contraseña en su contexto, entorno ni logs.
+
+// perfil: lnd-1.2 · ext: skills/v1 · claves: es · ámbito: infra/rotacion-ciega
+
+---
+
+@baul b-db-prod-old
+handle_id: vault://infra/prod-db/current
+formato: age-v1-armor
+destinatarios: age1ejemplo000000000000000000000000000000000000000000000000000
+desbloqueo: fd_socket
+politica_aad: host=db-admin.internal;path=/v1/users/rotate;method=POST;ttl=120;rol=rotador
+header_hmac_sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+-----BEGIN AGE ENCRYPTED FILE-----
+YWdlLWVuY3J5cHRpb24ub3JnL3YxCg==
+-----END AGE ENCRYPTED FILE-----
+@@
+
+@baul b-db-prod-new
+handle_id: vault://infra/prod-db/next
+formato: age-v1-armor
+destinatarios: age1ejemplo000000000000000000000000000000000000000000000000000
+desbloqueo: yubikey_piv
+politica_aad: host=db-admin.internal;path=/v1/users/commit;method=POST;ttl=120;rol=rotador
+header_hmac_sha256: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+
+-----BEGIN AGE ENCRYPTED FILE-----
+YWdlLWVuY3J5cHRpb24ub3JnL3YxCg==
+-----END AGE ENCRYPTED FILE-----
+@@
+
+@proceso p-rotacion-zero-exposure
+estado_inicial: s-validar-baul
+checkpoint_commit: 6a15e50
+titulo: Rotación de clave de base de datos sin exposición (zero-exposure)
+@@
+
+@paso s-validar-baul
+transiciones: s-generar-candidata
+compensacion: s-rollback
+titulo: 1 · Verificar firma HMAC y AAD de @baul antes de tocar infra
+
+El mediador ejecuta `lnd baul verify --hmac-key …` y comprueba `politica_aad:`; si se alteró 1 solo carácter, aborta con código 1.
+@@
+
+@paso s-generar-candidata
+transiciones: s-activar-doble-clave
+compensacion: s-rollback
+titulo: 2 · Generar nueva clave dentro del enclave y sellar en vault://infra/prod-db/next
+
+El agente solo recibe el handle opaco `vault://infra/prod-db/next`, jamás los bytes de la contraseña.
+@@
+
+@paso s-activar-doble-clave
+transiciones: s-verificar-salud
+compensacion: s-rollback
+destinationType: service
+serviceType: compose
+composeService: api-gateway
+titulo: 3 · Activar nueva credencial mediante proxy ciego TLS
+
+El servidor MCP recibe `vault://infra/prod-db/next`, valida UCAN/Cerbos + AAD (host, path, method, ttl, rol) e inyecta la credencial directamente en la conexión TLS saliente.
+@@
+
+@paso s-verificar-salud
+transiciones: s-revocar-anterior
+compensacion: s-rollback
+titulo: 4 · Smoke test de conexiones activas sin imprimir secretos
+@@
+
+@paso s-revocar-anterior
+compensacion: s-rollback
+titulo: 5 · Revocar vault://infra/prod-db/current y registrar auditoría
+@@
+
+@paso s-rollback
+titulo: Reversa automática: mantener credencial actual y abrir @nota defecto
+@@
+
+@nota n-por-que-no-se-filtra
+tipo: regla
+certeza: Verificado
+titulo: Garantía verificable (Criterio 6)
+
+- El LLM solo inspecciona el archivo con `lnd_outline` y `lnd_get_blocks`, que devuelven `[REDACTED: blind vault handle vault://…]`.
+- `desbloqueo:` prohíbe variables de entorno (`env` da error `LND-BAUL-002`).
+- Los logs registran únicamente `handle_id`, operación, código HTTP y timestamp — cero bytes secretos.
+@@

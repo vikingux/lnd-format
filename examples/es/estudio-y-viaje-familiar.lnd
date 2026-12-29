@@ -1,0 +1,36 @@
+# Viaje Familiar y Escuela · Planificación Clara para Todos
+Ejemplo cotidiano con proyección por audiencia: los padres ven presupuesto y reservas; con `lnd project --perfil vista_ninos` los niños solo ven actividades y mochila.
+
+// perfil: lnd-1.2 · claves: es · ámbito: familia/viaje-2027
+
+---
+
+@nota v-itinerario
+atencion: Leer a fondo
+titulo: Itinerario del feriado (3 días)
+
+- **Día 1**: Salida 07:30, parada para desayuno y caminata por el parque.
+- **Día 2**: Museo interactivo por la mañana y picnic en el lago.
+- **Día 3**: Visita a la finca de los abuelos y regreso a las 16:00.
+@@
+
+@nota v-presupuesto
+evaporar_en: vista_ninos
+clasificado: true
+titulo: Presupuesto privado de los padres
+
+- Hospedaje (2 noches): 180 USD
+- Alimentación y combustible: 140 USD
+- Entradas y imprevistos: 80 USD
+- **Total estimado**: 400 USD
+@@
+
+@tarea v-mochila
+estado: pendiente
+titulo: Checklist de mochila (para revisar juntos)
+
+- Ropa abrigada e impermeable
+- Botellas reutilizables de agua
+- Botiquín básico y protector solar
+- Cuaderno de dibujo y juegos de mesa
+@@

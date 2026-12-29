@@ -1,0 +1,51 @@
+# Casa y Hogar · Compras, Garantías, Salud y Mascotas
+Ejemplo cotidiano de `.lnd`: cualquiera puede leerlo y editarlo en un bloc de notas, y su IA de casa puede responder en milisegundos sin inventar datos.
+
+// perfil: lnd-1.2 · claves: es · ámbito: hogar/rutina
+
+---
+
+@nota h-compras
+tipo: lista
+atencion: Ojeada
+titulo: Lista semanal de mercado
+
+- Fruta fresca (banano, papaya, limón)
+- Avena, huevos criollos y leche vegetal
+- Detergente biodegradable y papel reciclado
+@@
+
+@nota h-garantia-lavadora
+tipo: dato
+fecha: 2026-08-14
+evaporar_en: vista_visitas
+titulo: Garantía de la lavadora principal
+
+Marca y modelo: Lavadora Inverter 12 kg. Comprada el 2026-08-14. Garantía vigente por 24 meses (vence el **2028-08-14**). Técnico autorizado: tel. en libreta de casa.
+@@
+
+@nota h-mascota-vacunas
+tipo: dato
+certeza: Verificado
+titulo: Vacunas de Max (perro)
+
+- Rabia y séxtuple aplicadas el 2026-03-10.
+- Próximo refuerzo: **2027-03-10** (llevar cartilla física).
+@@
+
+@tarea h-mant-filtro
+estado: pendiente
+prioridad: media
+titulo: Cambiar filtro de agua de la cocina
+
+Recordar revisar el cartucho cada 6 meses para mantener buen sabor y presión.
+@@
+
+@decision h-menu-semana
+pregunta: ¿Qué cocinamos para el almuerzo del domingo familiar?
+opciones: Locro de papa · Arroz con menestra · Pasta casera
+elegida: Locro de papa
+estado: decidida
+fecha: 2026-12-28
+reabrir_si: si llegan invitados con restricción a lácteos
+@@
