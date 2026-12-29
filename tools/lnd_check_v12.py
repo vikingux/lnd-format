@@ -8,14 +8,17 @@ Sin dependencias. Licencia prevista: Apache-2.0.
 
 Uso:
   python3 lnd_check.py archivo.lnd [más.lnd …]        # texto
-  python3 lnd_check.py --json archivo.lnd              # JSON (incluye «claves»: idioma de las claves)
-  python3 lnd_check.py --estricto archivo.lnd          # avisos cuentan como error
+  python3 lnd_check.py --json archivo.lnd              # JSON (incluye «claves», «linea», «columna», «id», «codigo»)
+  python3 lnd_check.py --format json archivo.lnd       # alias de --json
+  python3 lnd_check.py --estricto archivo.lnd          # avisos (y LND-SYN-004) cuentan como error
+  python3 lnd_check.py --strict archivo.lnd            # alias de --estricto
+  python3 lnd_check.py --dlp archivo.lnd               # gancho opcional DLP vía lacuna (LND-SEC-007)
   python3 lnd_check.py --lang en archivo.lnd           # mensajes en es, en o zh (por defecto: el idioma de las claves del archivo)
   python3 lnd_check.py --links CARPETA                 # resuelve @(doc-id#bloque) entre todos los .lnd de la carpeta
   python3 lnd_check.py --arbol archivo.lnd             # árbol normalizado (JSON canónico, para pruebas de paridad)
 Salida: código 0 sin errores, 1 con errores, 2 si no pudo leer un archivo.
 """
-import difflib, json, pathlib, re, sys
+import difflib, hashlib, hmac, json, pathlib, re, shutil, subprocess, sys
 from urllib.parse import urlparse
 
 LANGS = ("es", "en", "zh")
@@ -100,8 +103,8 @@ def parse(src, kw=None):
     st = {"cur": None, "mode": None, "ml": None, "mlbuf": [], "mlstart": 0, "sec": 0, "sep": False, "loose": None}
     tok = lambda n, c, w: doc["tokens"].append((n, c, w))
 
-    def d(n, nivel, cod, msg, t=None, **p):
-        doc["diags"].append({"linea": n, "nivel": nivel, "codigo": cod, "mensaje": msg, "_t": t or cod, "_p": p})
+    def d(_ln, nivel, cod, msg, t=None, col=1, bid="", **p):
+        doc["diags"].append({"linea": _ln, "columna": col, "id": bid, "nivel": nivel, "codigo": cod, "mensaje": msg, "_t": t or cod, "_p": p})
 
     def add(b, k, v):
         if k in b["props"]:
@@ -224,7 +227,102 @@ def opciones_decision(v):
 NOMBRE_IDIOMA = {"es": {"es": "español", "en": "inglés", "zh": "chino"}, "en": {"es": "Spanish", "en": "English", "zh": "Chinese"}, "zh": {"es": "西班牙语", "en": "英语", "zh": "中文"}}
 
 
-def check(src, kw=None):
+def linea_truncada(raw):
+    """Detecta líneas truncadas por copia de terminal que terminan en '>' sin cerrar '|' o '**'."""
+    s = raw.rstrip()
+    if not s.endswith(">"):
+        return 0
+    st = s.lstrip()
+    # Citas Markdown ('> texto>'), etiquetas HTML/autolinks conocidos al final ('<https://...>', '<tag>')
+    if st.startswith(">") and not st.startswith(">|"):
+        return 0
+    if re.search(r"<https?://[^>\s]+>$", s):
+        return 0
+    if re.search(r"</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?>$", s):
+        return 0
+    # Fila de tabla que no cierra '|'
+    if st.startswith("|"):
+        return len(s)
+    # Negrita '**' sin cerrar
+    if s.count("**") % 2 == 1:
+        return len(s)
+    # Propiedad o prosa cortada en '>' (no dentro de código en línea `...>` ni flecha '->' / '=>')
+    if s.endswith(("->", "=>", "-->", "==>")):
+        return 0
+    if re.search(r"`[^`]*>$", s):
+        return 0
+    return len(s)
+
+
+def ref_local(val):
+    """Extrae el id local de '@(id)', '@(id#sub)', 'id' o 'doc.lnd#id' (retorna None si es doc externo)."""
+    v = str(val).strip()
+    m = re.match(r"^@\(([^)\s]+)\)", v)
+    if m:
+        v = m.group(1)
+    if ".lnd" in v or "/" in v:
+        return None
+    if "#" in v:
+        return None
+    return v or None
+
+
+def mcp_token_en_claro(val):
+    """True si mcp_token: contiene un secreto en texto plano (no sha256:, secret:// ni vault://)."""
+    v = str(val).strip()
+    if not v:
+        return False
+    if re.match(r"^(sha256:[0-9a-fA-F]{64}|secret://\S+|vault://\S+)$", v):
+        return False
+    return True
+
+
+def _baul_canonical(b):
+    body = "\n".join(b["body"]).strip()
+    body_sha = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    p = b["props"]
+    def _g(k):
+        v = p.get(k, "")
+        return str(v[0] if isinstance(v, list) else v).strip()
+    return (
+        "lnd-baul-v1\n"
+        f"id:{b['id'] or ''}\n"
+        f"handle_id:{_g('handle_id')}\n"
+        f"formato:{_g('formato')}\n"
+        f"destinatarios:{_g('destinatarios')}\n"
+        f"desbloqueo:{_g('desbloqueo')}\n"
+        f"politica_aad:{_g('politica_aad')}\n"
+        f"payload_sha256:{body_sha}\n"
+    )
+
+
+def check_dlp(src, ruta="<input>"):
+    """Gancho opcional DLP usando lacuna si está instalado."""
+    exe = shutil.which("lacuna")
+    if not exe:
+        cand = pathlib.Path.home() / ".local" / "bin" / "lacuna"
+        exe = str(cand) if cand.exists() else None
+    if not exe:
+        return []
+    diags = []
+    try:
+        proc = subprocess.run([exe, "-t", src], capture_output=True, text=True, timeout=15)
+        if proc.returncode != 0:
+            out = (proc.stdout + " " + proc.stderr).strip()
+            # No incluir el valor del secreto en el mensaje
+            m = re.search(r"detected\s+([A-Z0-9_]+)", out)
+            clase = m.group(1) if m else "SECRET"
+            diags.append({
+                "linea": 1, "columna": 1, "id": "", "nivel": "error", "codigo": "LND-SEC-007",
+                "mensaje": f"DLP (lacuna) detectó un posible secreto en texto plano ({clase})",
+                "_t": "LND-SEC-007", "_p": {"c": clase},
+            })
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return diags
+
+
+def check(src, kw=None, dlp=False, hmac_key=None):
     K = kw or KW
     doc, lines = parse(src, K)
     D = doc["diags"]
@@ -236,8 +334,54 @@ def check(src, kw=None):
     VV = lambda a, c: K.palabra(a, c, lg)         # valor
     VI = lambda c: K.kw["vistas"][c]["rotulo"][lg]
 
-    def d(n, nivel, cod, msg, t=None, **p):
-        D.append({"linea": n, "nivel": nivel, "codigo": cod, "mensaje": msg, "_t": t or cod, "_p": p})
+    def d(_ln, nivel, cod, msg, t=None, col=1, bid="", **p):
+        D.append({"linea": _ln, "columna": col, "id": bid, "nivel": nivel, "codigo": cod, "mensaje": msg, "_t": t or cod, "_p": p})
+
+    # ---- RFC-03 · cabecera firmada pre-contenido (HMAC-SHA256 / Ed25519) ----
+    saw_h1 = False
+    for idx_l, raw_l in enumerate(lines, 1):
+        if raw_l.lstrip().startswith("# "):
+            saw_h1 = True
+            continue
+        m_hdr = re.match(r"^//\s+(.*?)\s*·\s*(hmac_sha256|ed25519):\s*(\S+)\s*$", raw_l)
+        if m_hdr:
+            if saw_h1:
+                d(idx_l, "error", "LND-HDR-001", "La cabecera firmada debe aparecer antes del título «#»")
+            else:
+                prefix, algo, sig = "// " + m_hdr.group(1).strip(), m_hdr.group(2), m_hdr.group(3)
+                body_rest = "\n".join(lines[idx_l:])
+                if algo == "hmac_sha256":
+                    if not re.fullmatch(r"[0-9a-fA-F]{64}", sig):
+                        d(idx_l, "error", "LND-HDR-002", "Firma hmac_sha256 mal formada (se esperan 64 hex)")
+                    elif hmac_key:
+                        exp = hmac.new(hmac_key, (prefix + "\n" + body_rest).encode("utf-8"), hashlib.sha256).hexdigest()
+                        if not hmac.compare_digest(exp, sig.lower()):
+                            d(idx_l, "error", "LND-HDR-002", "Integridad de cabecera firmada inválida (hmac_sha256 no coincide)")
+            break
+
+    # ---- RFC-04 · líneas truncadas por copia de terminal ('>') ----
+    en_fence = False
+    for idx_l, raw_l in enumerate(lines, 1):
+        st_l = raw_l.lstrip()
+        if st_l.startswith("```"):
+            en_fence = not en_fence
+            continue
+        if en_fence or raw_l == "//" or raw_l.startswith("// "):
+            continue
+        col_gt = linea_truncada(raw_l)
+        if col_gt:
+            d(idx_l, "aviso", "LND-SYN-006", "Línea truncada terminada en «>» (posible copia de terminal sin cerrar «|» o «**»)", col=col_gt)
+
+    # ---- RFC-04 · mcp_token: fuera de bloques (ej. config plano) ----
+    for idx_l, raw_l in enumerate(lines, 1):
+        m_mt = re.match(r"^(\s*)(mcp_token(?:_read)?)\s*[:：]\s*(.*)$", raw_l)
+        if m_mt:
+            k_mt, v_mt = m_mt.group(2), m_mt.group(3).strip()
+            col_mt = len(m_mt.group(1)) + 1
+            if mcp_token_en_claro(v_mt):
+                d(idx_l, "error", "LND-SEC-005", f"«{k_mt}:» en texto plano está prohibido (usa @baul con handle_id: vault://…)", col=col_mt, k=k_mt)
+            else:
+                d(idx_l, "info", "LND-DEP-001", f"«{k_mt}:» está deprecado en lnd-1.2; migra a un bloque @baul cifrado", col=col_mt, k=k_mt)
 
     # ---- 1.2 · idioma de las claves ----
     for n, c, w in doc["tokens"]:
@@ -282,27 +426,42 @@ def check(src, kw=None):
         if b["tipo"] == "md":
             continue
         if b.get("cierre_implicito"):
-            d(b["linea"], "info", "LND-SYN-004", f"@{b['tipo_crudo']} {b['id'] or ''} se cierra sin «@@» (recomendado para arrastrar bloques)", q=f"@{b['tipo_crudo']} {b['id'] or ''}".strip())
+            d(b["linea"], "aviso", "LND-SYN-004", f"@{b['tipo_crudo']} {b['id'] or ''} se cierra sin «@@» (recomendado para arrastrar bloques)", bid=b["id"] or "", q=f"@{b['tipo_crudo']} {b['id'] or ''}".strip())
         if b["id"]:
             if b["id"] in seen:
-                d(b["linea"], "error", "LND-ESQ-001", f"id duplicado «{b['id']}» (también en la línea {seen[b['id']]})", q=b["id"], n=seen[b["id"]])
+                d(b["linea"], "error", "LND-ESQ-001", f"id duplicado «{b['id']}» (también en la línea {seen[b['id']]})", col=len(b["tipo_crudo"]) + 3, bid=b["id"], q=b["id"], n=seen[b["id"]])
             seen[b["id"]] = b["linea"]; idx[b["id"]] = b
     reemp = {}
     for b in doc["items"]:
         P, n, tipo, T = b["props"], b["linea"], b["tipo"], "@" + b["tipo_crudo"]
+        bid = b["id"] or ""
         for r in arr(P.get("rel")):
             m = re.match(r"^(\S+)\s+@\(([^\s)]+)", r)
             if not m:
-                d(n, "aviso", "LND-REF-004", f"rel mal formado «{r}» (forma: «{F('rel')}: tipo @(destino)»)", q=r, k=F("rel"))
+                d(n, "aviso", "LND-REF-004", f"rel mal formado «{r}» (forma: «{F('rel')}: tipo @(destino)»)", bid=bid, q=r, k=F("rel"))
             elif m.group(1) == "next" and m.group(2) not in idx:
-                d(n, "aviso", "LND-REF-001", f"«{VV('v:rel', 'next')}» apunta a «{m.group(2)}», que no existe en el documento", q=m.group(2), k=VV("v:rel", "next"))
+                d(n, "aviso", "LND-REF-001", f"«{VV('v:rel', 'next')}» apunta a «{m.group(2)}», que no existe en el documento", bid=bid, q=m.group(2), k=VV("v:rel", "next"))
         for v in arr(P.get("depends_on")):
             for x in re.split(r"[,\s]+", v):
                 x = re.sub(r"^@\(|\)$", "", x)
                 if x and x not in idx:
-                    d(n, "aviso", "LND-REF-002", f"«{F('depends_on')}» apunta a «{x}», que no existe en el documento", q=x, k=F("depends_on"))
-        if tipo == "claim" and P.get("source") and P["source"] not in idx:
-            d(n, "aviso", "LND-REF-003", f"{F('source')} «{P['source']}» sin bloque @{B('source')} en el documento", q=P["source"], k=F("source"), b=B("source"))
+                    d(n, "aviso", "LND-REF-002", f"«{F('depends_on')}» apunta a «{x}», que no existe en el documento", bid=bid, q=x, k=F("depends_on"))
+        if tipo == "claim" and P.get("source"):
+            for sv in arr(P["source"]):
+                ref = ref_local(sv)
+                if ref and ref not in idx:
+                    d(b["lineas"].get("source", n), "aviso", "LND-REF-003", f"{F('source')} «{sv}» sin bloque @{B('source')} en el documento", bid=bid, q=sv, k=F("source"), b=B("source"))
+        # RFC-04 · referencias huérfanas fuente_ref: y enmienda_sobre:
+        for fk in ("fuente_ref", "source_ref"):
+            for sv in arr(P.get(fk)):
+                ref = ref_local(sv)
+                if ref and ref not in idx:
+                    d(b["lineas"].get(fk, n), "aviso", "LND-REF-011", f"«{fk}» apunta a «{sv}», que no existe en el documento", bid=bid, q=sv, k=fk)
+        for ak in ("enmienda_sobre", "amends"):
+            for sv in arr(P.get(ak)):
+                ref = ref_local(sv)
+                if ref and ref not in idx:
+                    d(b["lineas"].get(ak, n), "aviso", "LND-REF-012", f"«{ak}» apunta a «{sv}», que no existe en el documento", bid=bid, q=sv, k=ak)
         if tipo in ("iframe",) and P.get("src"):
             try:
                 u = urlparse(P["src"]); ok = u.scheme == "https" and u.hostname in IFRAME_OK
@@ -314,6 +473,26 @@ def check(src, kw=None):
                 d(n, "error", "LND-SEC-001", f"{T} {b['id'] or ''}: dominio fuera de la lista blanca", b=T)
         if tipo == "secret" and any(k in P for k in ("value", "valor")):
             d(n, "error", "LND-SEC-002", "@secret con valor literal: guarda solo la referencia secret://…")
+        if tipo in ("baul", "vault"):
+            hdl = str(P.get("handle_id", "")).strip()
+            if not re.match(r"^vault://[A-Za-z0-9._/-]+$", hdl):
+                d(n, "error", "LND-BAUL-001", f"{T} {bid}: «handle_id:» debe usar el esquema opaco vault://…", bid=bid)
+            desb = str(P.get("desbloqueo", "")).strip()
+            if not desb or "env" in desb.lower() or desb.lower() not in ("yubikey_piv", "cli_tty", "fd_socket"):
+                d(n, "error", "LND-BAUL-002", f"{T} {bid}: «desbloqueo:» inválido (solo yubikey_piv, cli_tty o fd_socket; prohibido env)", bid=bid)
+            pol = str(P.get("politica_aad", "")).strip()
+            mac = str(P.get("header_hmac_sha256", "")).strip()
+            if mac and not pol:
+                d(n, "aviso", "LND-BAUL-003", f"{T} {bid}: «header_hmac_sha256:» presente sin «politica_aad:»", bid=bid)
+            if not mac or not re.fullmatch(r"[0-9a-fA-F]{64}", mac):
+                d(n, "error", "LND-BAUL-004", f"{T} {bid}: «header_hmac_sha256:» ausente o mal formado (64 hex)", bid=bid)
+            elif hmac_key:
+                exp = hmac.new(hmac_key, _baul_canonical(b).encode("utf-8"), hashlib.sha256).hexdigest()
+                if not hmac.compare_digest(exp, mac.lower()):
+                    d(n, "error", "LND-BAUL-004", f"{T} {bid}: integridad fallida — header_hmac_sha256 no coincide con politica_aad/cabecera/cuerpo", bid=bid)
+            body_s = "\n".join(b["body"]).strip()
+            if not (body_s.startswith("-----BEGIN AGE ENCRYPTED FILE-----") and body_s.endswith("-----END AGE ENCRYPTED FILE-----")):
+                d(n, "error", "LND-BAUL-005", f"{T} {bid}: el cuerpo debe ir cifrado en ASCII armor (-----BEGIN AGE ENCRYPTED FILE-----)", bid=bid)
         for k in URL_PROPS & set(P):
             for v in arr(P[k]):
                 v0 = v.split()[0] if v.strip() else v
@@ -442,7 +621,9 @@ def check(src, kw=None):
         if x in camino and x not in hechos:
             ciclo = camino[camino.index(x):] + [x]; hechos |= set(ciclo)
             d(idx[x]["linea"], "error", "LND-REF-010", f"Ciclo en «{F('replaces')}»: {' → '.join(ciclo)}", q=" → ".join(ciclo), k=F("replaces"))
-    D.sort(key=lambda x: x["linea"])
+    if dlp:
+        D.extend(check_dlp(src))
+    D.sort(key=lambda x: (x["linea"], x.get("columna", 1)))
     return doc, D
 
 
@@ -508,6 +689,12 @@ MSG = {
  "LND-KEY-003": ("Term renamed «{q}» → «{n2}»: run `cw fmt` (lnd_keys.py --migrar) to update", "术语已更名「{q}」→「{n2}」：运行 `cw fmt`（lnd_keys.py --migrar）更新"),
  "LND-EXP-001": ("{b} without «{k}» (required)", "{b} 缺少「{k}」（必需）"),
  "LND-EXP-002": ("«{q}» is not an integer (the tool increments it)", "「{q}」不是整数（由工具递增）"),
+ "LND-SYN-006": ("Truncated line ending in «>» (possible terminal copy without closing «|» or «**»)", "行尾以「>」截断（可能从终端复制且未闭合「|」或「**」）"),
+ "LND-REF-011": ("«{k}» points to «{q}», which does not exist in the document", "「{k}」指向「{q}」，文档中不存在"),
+ "LND-REF-012": ("«{k}» points to «{q}», which does not exist in the document", "「{k}」指向「{q}」，文档中不存在"),
+ "LND-SEC-005": ("Plaintext «{k}:» is forbidden (use @baul with handle_id: vault://…)", "禁止明文「{k}:」（请改用带 handle_id: vault://… 的 @baul）"),
+ "LND-SEC-007": ("DLP (lacuna) detected a possible plaintext secret ({c})", "DLP（lacuna）检测到可能的明文密钥（{c}）"),
+ "LND-DEP-001": ("«{k}:» is deprecated in lnd-1.2; migrate to an encrypted @baul block", "「{k}:」在 lnd-1.2 中已弃用；请迁移到加密的 @baul 块"),
 }
 NIVEL = {"en": {"error": "error", "aviso": "warning", "info": "info"}, "zh": {"error": "错误", "aviso": "警告", "info": "提示"}}
 
@@ -653,7 +840,32 @@ def links(carpeta):
 
 
 def main(argv):
-    as_json = "--json" in argv; estricto = "--estricto" in argv
+    argv = list(argv)
+    as_json = "--json" in argv
+    estricto = "--estricto" in argv or "--strict" in argv
+    dlp = "--dlp" in argv
+    if "--format" in argv:
+        i = argv.index("--format")
+        fmt = argv[i + 1] if i + 1 < len(argv) else "text"
+        if fmt == "json":
+            as_json = True
+        argv = argv[:i] + argv[i + 2:]
+    new_argv = []
+    for a in argv:
+        if a == "--format=json":
+            as_json = True
+        elif a.startswith("--format="):
+            pass
+        else:
+            new_argv.append(a)
+    argv = new_argv
+    hmac_key = None
+    if "--hmac-key" in argv:
+        i = argv.index("--hmac-key")
+        kp = argv[i + 1] if i + 1 < len(argv) else ""
+        if kp:
+            hmac_key = pathlib.Path(kp).read_bytes().strip()
+        argv = argv[:i] + argv[i + 2:]
     lang = None
     if "--lang" in argv:
         i = argv.index("--lang"); lang = (argv[i + 1] if i + 1 < len(argv) else "es")[:2]; argv = argv[:i] + argv[i + 2:]
@@ -677,12 +889,14 @@ def main(argv):
                 src = open(f, encoding="utf-8").read()
             except OSError as e:
                 print(f"{f}: no se pudo leer ({e})", file=sys.stderr); return 2
-            doc, D = check(src)
-            e = sum(1 for x in D if x["nivel"] == "error" or (estricto and x["nivel"] == "aviso"))
+            doc, D = check(src, dlp=dlp, hmac_key=hmac_key)
+            e = sum(1 for x in D if x["nivel"] == "error" or (estricto and (x["nivel"] == "aviso" or x["codigo"] == "LND-SYN-004")))
             out.append({"archivo": f, "claves": doc["claves"], "bloques": sum(1 for b in doc["items"] if b["tipo"] != "md"), "errores": e, "diagnosticos": D, "lang": lang or doc["claves"]})
     errs = sum(r["errores"] for r in out)
     for r in out:
         for x in r["diagnosticos"]:
+            x.setdefault("columna", 1)
+            x.setdefault("id", "")
             x["mensaje"] = traducir(x, r["lang"]); x.pop("_t", None); x.pop("_p", None)
     if as_json:
         for r in out: r.pop("lang", None)

@@ -49,4 +49,33 @@ IFR = CAB + "@iframe v\nsrc: {}\n@@\n"
 AT = "@"  # «@» aparte para que el gate de fugas no lo lea como correo
 MALAS = ("https://evil.com\\" + AT + "www.youtube.com/x", "https://evil.com" + AT + "www.youtube.com/x", "https://www.youtube.com" + AT + "evil.com/x", "https://www.youtube.com\\.evil.com/x", "https://www.youtube.com\t.evil.com/x")
 t("SEC-001: «\\», «usuario@» o controles en src de @iframe → error (el navegador abriría otro host)", all(("LND-SEC-001", "error") in cods(IFR.format(u)) for u in MALAS) and ("LND-SEC-001", "error") not in cods(IFR.format("https://www.youtube.com/embed/x?a=1#t")))
+# ---- RFC-04 · validador duro ----
+t("RFC-04: @@ faltante (LND-SYN-004) es aviso", ("LND-SYN-004", "aviso") in cods(CAB + "@nota n1\ntitulo: Sin cierre\n"))
+t("RFC-04: línea truncada con '>' en tabla o ** → LND-SYN-006", ("LND-SYN-006", "aviso") in cods(CAB + "@table t1\n| a | b>\n@@\n") and ("LND-SYN-006", "aviso") in cods(CAB + "@nota n1\ntexto: **sin cerrar>\n@@\n"))
+t("RFC-04: cita '>' y URL <https://...> no son truncamiento", ("LND-SYN-006", "aviso") not in cods(CAB + "@nota n1\n\n> cita\nVer <https://example.com>\n@@\n"))
+t("RFC-04: fuente_ref: y enmienda_sobre: huérfanas → REF-011/REF-012", ("LND-REF-011", "aviso") in cods(CAB + "@nota n1\nfuente_ref: f-no\n@@\n") and ("LND-REF-012", "aviso") in cods(CAB + "@nota n1\nenmienda_sobre: n-no\n@@\n"))
+t("RFC-04: mcp_token: en claro → error LND-SEC-005; sha256 → solo info LND-DEP-001", ("LND-SEC-005", "error") in cods(CAB + "@config c\nmcp_token: secreto_en_claro\n@@\n") and ("LND-DEP-001", "info") in cods(CAB + "@config c\nmcp_token: sha256:" + "a" * 64 + "\n@@\n"))
+t("RFC-04: id duplicado → error LND-ESQ-001 sin excepción", ("LND-ESQ-001", "error") in cods(CAB + "@nota dup\ntitulo: 1\n@@\n\n@nota dup\ntitulo: 2\n@@\n"))
+_doc, _diags = L.check(CAB + "@nota n1\ntitulo: Sin cierre\n")
+t("RFC-04: diagnósticos JSON traen linea, columna, id, codigo", all(k in _diags[0] for k in ("linea", "columna", "id", "codigo")) and _diags[0]["id"] == "n1")
+# ---- RFC-01 · @baul cifrado ----
+_armor = "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCg==\n-----END AGE ENCRYPTED FILE-----"
+_bdoc_bad = CAB + "@baul b1\nhandle_id: http://mal\ndesbloqueo: env_var\npolitica_aad: host=x\nheader_hmac_sha256: " + "0" * 64 + "\n\ntexto-en-claro\n@@\n"
+_bcods = {c for c, _ in cods(_bdoc_bad)}
+t("RFC-01: @baul inválido reporta BAUL-001, 002, 005", {"LND-BAUL-001", "LND-BAUL-002", "LND-BAUL-005"} <= _bcods)
+_bdoc_ok = CAB + "@baul b1\nhandle_id: vault://api/key\nformato: age-v1-armor\ndestinatarios: age1abc\ndesbloqueo: cli_tty\npolitica_aad: host=a;ttl=300\nheader_hmac_sha256: "
+import hashlib as _hl, hmac as _hm
+_tmp_b = L.parse(_bdoc_ok + "0" * 64 + "\n\n" + _armor + "\n@@\n")[0]["items"][0]
+_mac = _hm.new(b"k1", L._baul_canonical(_tmp_b).encode("utf-8"), _hl.sha256).hexdigest()
+_bdoc_signed = _bdoc_ok + _mac + "\n\n" + _armor + "\n@@\n"
+t("RFC-01: @baul válido pasa con clave HMAC", L.check(_bdoc_signed, hmac_key=b"k1")[1] == [])
+t("RFC-01: alterar 1 carácter en politica_aad falla con LND-BAUL-004", any(d["codigo"] == "LND-BAUL-004" for d in L.check(_bdoc_signed.replace("ttl=300", "ttl=301"), hmac_key=b"k1")[1]))
+# ---- RFC-03 · cabecera firmada pre-contenido ----
+_hbody = "# Titulo\n\n// perfil: lnd-1.2\n\n---\n\n@nota n1\ntitulo: Ok\n@@\n"
+_hpref = "// lnd_case: c1 · commit: abc1234"
+_hsig = _hm.new(b"hk", (_hpref + "\n" + _hbody).encode("utf-8"), _hl.sha256).hexdigest()
+_hdoc = f"{_hpref} · hmac_sha256: {_hsig}\n{_hbody}"
+t("RFC-03: cabecera firmada válida pasa con clave HMAC", L.check(_hdoc, hmac_key=b"hk")[1] == [])
+t("RFC-03: alterar 1 carácter en cabecera firmada falla con LND-HDR-002", any(d["codigo"] == "LND-HDR-002" for d in L.check(_hdoc.replace("c1", "c2"), hmac_key=b"hk")[1]))
+t("RFC-03: cabecera firmada después de '#' falla con LND-HDR-001", any(d["codigo"] == "LND-HDR-001" for d in L.check("# T\n" + _hdoc, hmac_key=b"hk")[1]))
 print(f"{ok} pruebas ok")

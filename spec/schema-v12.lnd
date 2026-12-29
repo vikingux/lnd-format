@@ -1,0 +1,123 @@
+# Registro de atributos tipados · lnd-1.2 (RFC-05)
+Definición declarativa en `.lnd` del registro de atributos del perfil `lnd-1.2` y sus extensiones aditivas (`ext:`). Sigue la regla de sustrato único: sin JSON ni YAML auxiliares.
+
+// perfil: lnd-1.2 · claves: es · ámbito: lnd-format/spec
+
+---
+
+@heading h-nucleo
+texto: Atributos del núcleo lnd-1.2 (RFC-01 y RFC-02)
+nivel: 1
+@@
+
+@campo handle_id
+tipo: vault_uri
+bloques: baul, vault
+repetible: no
+descripcion: Identificador opaco vault://... de un secreto cifrado en @baul
+@@
+
+@campo formato
+tipo: enum(age-v1-armor)
+bloques: baul, vault
+repetible: no
+descripcion: Formato de cifrado del cuerpo de @baul
+@@
+
+@campo desbloqueo
+tipo: enum(yubikey_piv, cli_tty, fd_socket)
+bloques: baul, vault
+repetible: no
+descripcion: Mecanismo de desbloqueo; prohíbe variables de entorno
+@@
+
+@campo politica_aad
+tipo: text
+bloques: baul, vault
+repetible: no
+descripcion: Política AAD (host, path, method, ttl, rol) sellada con header_hmac_sha256
+@@
+
+@campo header_hmac_sha256
+tipo: hex64
+bloques: baul, vault
+repetible: no
+descripcion: Firma HMAC-SHA256 de la cabecera y resumen del cuerpo de @baul
+@@
+
+@campo destinatarios
+tipo: text
+bloques: baul, vault
+repetible: si
+descripcion: Claves públicas age1... multi-destinatario
+@@
+
+@campo ucan_cap
+tipo: text
+repetible: si
+descripcion: Capacidad UCAN requerida para leer o ejecutar el bloque
+@@
+
+@campo cerbos_role
+tipo: text
+repetible: si
+descripcion: Rol Cerbos autorizado para el bloque
+@@
+
+@campo evaporar_en
+tipo: text
+repetible: si
+descripcion: Perfiles de proyección en los que el bloque se poda con lnd project
+@@
+
+@campo clasificado
+tipo: bool
+repetible: no
+descripcion: Marca Classified[T] del bloque (true|false|si|no)
+@@
+
+---
+
+@heading h-ext
+texto: Extensiones aditivas declaradas con ext:
+nivel: 1
+@@
+
+@campo capa_mdl
+tipo: enum(Structural, Semantic, Business, Operational, Behavioral)
+ext: ontologia/v1
+repetible: no
+@@
+
+@campo nodo_evo
+tipo: enum(Term, Mapping, Constraint, Evidence)
+ext: ontologia/v1
+repetible: no
+@@
+
+@campo sha256_original
+tipo: hex64
+bloques: source, fuente
+ext: forense/v1
+repetible: no
+@@
+
+@campo pagina
+tipo: int
+ext: forense/v1
+repetible: no
+@@
+
+@campo puro
+tipo: bool
+bloques: code, codigo
+ext: skills/v1
+repetible: no
+@@
+
+@campo timeout_ms
+tipo: int
+bloques: code, codigo
+ext: skills/v1
+repetible: no
+@@

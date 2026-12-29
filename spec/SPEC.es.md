@@ -290,3 +290,74 @@ fecha: 2026-10-19
 reabrir_si: fewer than 20 sales in the first 30 days
 @@
 ```
+
+<a id="h-rfc04"></a>
+## 15 · RFC-04: Validador duro 0/1, salida JSON y `lnd fmt` (lnd-1.2)
+
+- `--strict` (alias de `--estricto`) convierte avisos y `LND-SYN-004` (bloque cerrado sin `@@`) en errores con salida `1`.
+- `--format json` (alias de `--json`) emite por cada diagnóstico `linea`, `columna`, `id`, `nivel`, `codigo` y `mensaje`.
+- `--dlp` ejecuta el gancho opcional `lacuna` para detectar secretos accidentales en texto plano (`LND-SEC-007`, error sin exponer el valor).
+- `lnd fmt` (CLI en Go 1.27, `paquidermus-core/cmd/lnd`) normaliza fin de línea `\n`, espacios finales fuera de cercas de código y regenera comentarios `// ids: …` por cada sección `---` de forma idempotente.
+
+**Códigos agregados (RFC-04)**
+
+| Código | Nivel | Regla |
+|---|---|---|
+| `LND-SYN-004` | aviso (error en `--strict`) | Bloque cerrado sin `@@` |
+| `LND-SYN-006` | aviso (error en `--strict`) | Línea truncada terminada en `>` sin cerrar `\|` o `**` (copia de terminal) |
+| `LND-REF-011` | aviso (error en `--strict`) | `fuente_ref:` / `source_ref:` apunta a un id inexistente |
+| `LND-REF-012` | aviso (error en `--strict`) | `enmienda_sobre:` / `amends:` apunta a un id inexistente |
+| `LND-SEC-005` | error | `mcp_token:` / `mcp_token_read:` con valor literal en texto plano |
+| `LND-SEC-007` | error | Hallazgo DLP (`lacuna`) de posible secreto en texto plano |
+| `LND-DEP-001` | info | `mcp_token:` deprecado (incluso con `sha256:`/`secret://`); migrar a `@baul` |
+
+<a id="h-rfc01"></a>
+## 16 · RFC-01: Bloque `@baul` cifrado (`age-v1-armor`)
+
+```lnd
+@baul b-cred-api
+handle_id: vault://servicio/api-key
+formato: age-v1-armor
+destinatarios: age1...
+desbloqueo: cli_tty
+politica_aad: host=api.ejemplo.com;path=/v1;method=POST;ttl=300;rol=ops
+header_hmac_sha256: <64-hex>
+
+-----BEGIN AGE ENCRYPTED FILE-----
+...
+-----END AGE ENCRYPTED FILE-----
+@@
+```
+
+- `desbloqueo:` solo acepta `yubikey_piv`, `cli_tty` o `fd_socket` (prohíbe variables de entorno: `LND-BAUL-002`).
+- `header_hmac_sha256:` sella `id`, `handle_id`, `formato`, `destinatarios`, `desbloqueo`, `politica_aad` y el `sha256` del cuerpo cifrado. Alterar 1 carácter invalida la firma (`LND-BAUL-004`, salida `1`).
+- Códigos: `LND-BAUL-001` (`handle_id`), `LND-BAUL-002` (`desbloqueo`), `LND-BAUL-003` (`politica_aad`), `LND-BAUL-004` (`header_hmac_sha256`), `LND-BAUL-005` (armor obligatorio).
+
+<a id="h-rfc05"></a>
+## 17 · RFC-05: Gramática EBNF única, registro tipado y `ext:`
+
+- Gramática EBNF única: [`spec/EBNF.md`](EBNF.md). Resuelve `texto:` (propiedad antes de la primera línea en blanco) frente a cuerpo libre.
+- Registro declarativo de atributos tipados: [`spec/schema-v12.lnd`](schema-v12.lnd) (en formato `.lnd`).
+- Versionado desacoplado: `// perfil: lnd-1.2 · ext: paquidermus/v1, ontologia/v1, forense/v1`. Documentos `lnd-1.1` sin `ext:` siguen pasando sin errores.
+- Códigos: `LND-ATTR-001` (atributo fuera de bloque permitido), `LND-ATTR-002` (tipo o enum inválido), `LND-ATTR-003` (repetición no permitida), `LND-EXT-001` (info: extensión desconocida).
+
+<a id="h-rfc02"></a>
+## 18 · RFC-02: Evaporación de bloques y `Classified[T]`
+
+Propiedades opcionales universales para cualquier bloque:
+- `ucan_cap:` (repetible): capacidades UCAN requeridas.
+- `cerbos_role:` (repetible): roles Cerbos autorizados.
+- `evaporar_en:` (repetible): perfiles de proyección en los que el bloque se poda.
+- `clasificado: true|false` (o `si|no`): marca `Classified[T]`.
+
+`lnd project --perfil <rol> [--role <cerbos>] [--cap <ucan>] [--allow-classified] ARCHIVO.lnd` poda del árbol sintáctico y de las listas `// ids:` de sección cualquier bloque no autorizado antes de renderizar, exportar o entregar a un agente restringido.
+
+<a id="h-rfc03"></a>
+## 19 · RFC-03: Cabecera firmada pre-contenido y CSP hermética
+
+- Cabecera antes del título `#` y de todo texto generado por IA:
+  `// lnd_case: <id> · commit: <sha> · hmac_sha256: <64-hex>` (o `ed25519: <base64>`).
+- La firma cubre el prefijo de la cabecera + `\n` + todo el cuerpo restante del documento.
+- Alterar 1 carácter en la cabecera o en el cuerpo hace que `lnd validate`, `lnd verify-header`, `lnd export-html` y `lnd_check_v12.py` rechacen el archivo con código `1`.
+- `lnd export-html` inyecta `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`, escapa todo texto (sin scripts ni peticiones externas) y muestra el estado de firma.
+- Códigos: `LND-HDR-001` (cabecera después de `#`), `LND-HDR-002` (HMAC inválido), `LND-HDR-003` (Ed25519 inválido).
