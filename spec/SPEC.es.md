@@ -368,3 +368,14 @@ Propiedades opcionales universales para cualquier bloque:
 - **RFC-06**: `@code` declara `lenguaje:` (`wren` | `wasm-wit`), `motor:`, `puro:`, `timeout_ms:`, `needs:`, `fails:`, `allowed_roots:` / `network_allowlist:` e imports `archivo.lnd#id-bloque-code` (`LND-CODE-001..003`; prohíbe `.wren` sueltos).
 - **RFC-09**: `lnd emit-plan [--format json] ARCHIVO.lnd` valida `estado_inicial:`, `transiciones:`, `compensacion:` y reglas condicionales (`LND-PLAN-001..004`, incluyendo TIP 1: `composeService` obligatorio cuando `destinationType: service` y `serviceType: compose`).
 - **RFC-12 (herramientas MCP)**: `lnd_outline` (índice ligero), `lnd_get_blocks` (mediación ciega de `@baul`: devuelve `handle_id: vault://…` y redacta el payload cifrado) y `lnd_emit_plan`.
+
+<a id="h-rfc07-14"></a>
+## 21 · RFC-07, 08, 10, 11, 13 y 14 (resumen normativo lnd-1.2)
+
+- **RFC-07 (`ontologia/v1`)**: `peso:`/`umbral:` en `0..1` (`LND-ONTO-001`), `capa_mdl:`, `nodo_evo:`, `evo_modo:` y enrutamiento `MarginGate` independiente del modelo de embeddings.
+- **RFC-08 (provenance y `assume`)**: `actor:` (`Humano|Agente|Hibrido`), `ai_request_hash:` SHA-256 sin credenciales (`LND-PROV-003`). Regla fail-closed: `actor: Agente` no puede marcar `Verificado`/`decidida` (`LND-PROV-001`).
+- **RFC-10 (`@fuente` forense)**: `sha256_original:` 64 hex (`LND-FOR-001`), `bbox_px: [x1, y1, x2, y2]` (`LND-FOR-002`) y regla inmutable OCR (`enmienda_sobre:` en `@paso` con `actor: Humano`, `LND-FOR-003`).
+- **RFC-11 (deltas y outbox)**: deltas compactos (`doc_id`, `block_id`, `parent_hash`, `op: add|patch|promote`) y cola outbox store-and-forward persistida en `.lnd` (`lnd delta diff`).
+- **RFC-12 (escritura atómica)**: `lnd_patch_block` valida estrictamente antes de escribir con `parent_hash`.
+- **RFC-13 (Cápsula Tulip)**: `atencion:`, `plegado_por_defecto:`, badge de firma, vista Timeline por actor/certeza y panel OCR `bbox_px` bajo CSP hermética sin JS.
+- **RFC-14 (proyección reconstruible)**: `lnd rebuild-check` verifica que el árbol `.lnd` produce una huella determinista SHA-256 independiente de cualquier base auxiliar.
