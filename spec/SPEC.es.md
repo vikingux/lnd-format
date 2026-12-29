@@ -361,3 +361,10 @@ Propiedades opcionales universales para cualquier bloque:
 - Alterar 1 carácter en la cabecera o en el cuerpo hace que `lnd validate`, `lnd verify-header`, `lnd export-html` y `lnd_check_v12.py` rechacen el archivo con código `1`.
 - `lnd export-html` inyecta `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`, escapa todo texto (sin scripts ni peticiones externas) y muestra el estado de firma.
 - Códigos: `LND-HDR-001` (cabecera después de `#`), `LND-HDR-002` (HMAC inválido), `LND-HDR-003` (Ed25519 inválido).
+
+<a id="h-rfc06-09-12"></a>
+## 20 · RFC-06, RFC-09 y RFC-12: `@code` modular, `lnd emit-plan` y MCP v2
+
+- **RFC-06**: `@code` declara `lenguaje:` (`wren` | `wasm-wit`), `motor:`, `puro:`, `timeout_ms:`, `needs:`, `fails:`, `allowed_roots:` / `network_allowlist:` e imports `archivo.lnd#id-bloque-code` (`LND-CODE-001..003`; prohíbe `.wren` sueltos).
+- **RFC-09**: `lnd emit-plan [--format json] ARCHIVO.lnd` valida `estado_inicial:`, `transiciones:`, `compensacion:` y reglas condicionales (`LND-PLAN-001..004`, incluyendo TIP 1: `composeService` obligatorio cuando `destinationType: service` y `serviceType: compose`).
+- **RFC-12 (herramientas MCP)**: `lnd_outline` (índice ligero), `lnd_get_blocks` (mediación ciega de `@baul`: devuelve `handle_id: vault://…` y redacta el payload cifrado) y `lnd_emit_plan`.
