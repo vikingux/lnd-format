@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>LANDDY .lnd — Enciclopedia Autodocumental Completa (lnd-1.2)</title>
+<style>
+:root{
+  --bg:#090d14;--bg2:#0d131f;--panel:#121a29;--panel2:#182338;--line:#26344f;--line2:#334669;
+  --fg:#eaf0fa;--muted:#9cb0cf;--dim:#6e83a6;
+  --teal:#2ed3c6;--blue:#4f8cff;--green:#2ecc71;--amber:#f5a623;--purple:#b77aff;--red:#ff5f6d;--pink:#ff7eb6;
+  --sidebar:268px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.58;font-size:15px}
+a{color:#86b3ff;text-decoration:none}a:hover{text-decoration:underline}
+code,pre,textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--blue),var(--purple));z-index:100}
+
+/* Mode toggling */
+body.mode-vibe .tech-only{display:none!important}
+body.mode-tech .vibe-only{display:none!important}
+
+/* Layout */
+.shell{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:100vh}
+aside.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg2);border-right:1px solid var(--line);padding:1rem .9rem 2rem;display:flex;flex-direction:column;gap:.8rem}
+.brand{display:flex;align-items:center;gap:.6rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--blue));color:#06121d;font-weight:900;display:grid;place-items:center;font-family:ui-monospace,monospace;font-size:.9rem;flex:none}
+.brand strong{display:block;font-size:.95rem;letter-spacing:-.01em}
+.brand span{font-size:.73rem;color:var(--muted)}
+.search-box{position:relative}
+.search-box input{width:100%;background:#0a0f18;color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:.5rem .65rem;font-size:.83rem;outline:none}
+.search-box input:focus{border-color:var(--teal)}
+.search-meta{font-size:.72rem;color:var(--dim);margin-top:.28rem;min-height:1em}
+.nav-group{font-size:.69rem;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:.5rem 0 .2rem;padding-left:.45rem;font-weight:700}
+nav.side-nav a{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.34rem .5rem;border-radius:7px;font-size:.81rem;color:#c2cfe6;transition:.12s}
+nav.side-nav a:hover{background:var(--panel2);text-decoration:none;color:#fff}
+nav.side-nav a.active{background:rgba(46,211,198,.14);color:var(--teal);font-weight:600}
+nav.side-nav a .num{font-size:.69rem;color:var(--dim);font-family:ui-monospace,monospace}
+.side-foot{margin-top:auto;padding-top:.8rem;border-top:1px solid var(--line);font-size:.74rem;color:var(--dim)}
+
+.mobile-bar{display:none;position:sticky;top:0;z-index:60;background:#0d131fee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:.55rem .9rem;align-items:center;justify-content:space-between;gap:.5rem}
+.mobile-bar button{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:.38rem .7rem;font-size:.82rem;font-weight:600;cursor:pointer}
+
+main{min-width:0}
+header.hero{background:radial-gradient(1000px 380px at 8% -10%,rgba(46,211,198,.2),transparent),radial-gradient(800px 320px at 88% 0%,rgba(183,122,255,.17),transparent),#0c121e;border-bottom:1px solid var(--line);padding:2.3rem 2.2rem 1.8rem}
+.inner{max-width:1120px;margin:0 auto}
+.eyebrow{display:inline-flex;flex-wrap:wrap;gap:.45rem;align-items:center;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--teal);background:rgba(46,211,198,.1);border:1px solid rgba(46,211,198,.3);padding:.22rem .68rem;border-radius:999px}
+h1{font-size:clamp(1.75rem,3.4vw,2.65rem);margin:.8rem 0 .45rem;letter-spacing:-.025em;line-height:1.15}
+.lead{max-width:790px;color:#c7d4eb;font-size:1.02rem;margin:0}
+.controls-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-top:1.25rem}
+.mode-bar{display:inline-flex;gap:.25rem;background:#090e17;border:1px solid var(--line);padding:.26rem;border-radius:11px}
+.mode-bar button{border:none;background:transparent;color:var(--muted);padding:.46rem .9rem;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;transition:.15s}
+.mode-bar button.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:#06121d}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.65rem;margin-top:1.35rem}
+.kpi{background:rgba(18,26,41,.85);border:1px solid var(--line);border-radius:11px;padding:.7rem .85rem}
+.kpi strong{display:block;font-size:1.3rem;color:#fff;font-family:ui-monospace,monospace}
+.kpi span{font-size:.75rem;color:var(--muted)}
+
+section.sec{padding:2.2rem 2.2rem;border-bottom:1px solid #182133;scroll-margin-top:1rem}
+.sec-head{margin-bottom:1.1rem}
+.sec-tag{display:inline-block;font-size:.7rem;font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);margin-bottom:.2rem}
+h2{font-size:1.45rem;margin:0 0 .35rem;letter-spacing:-.015em}
+h3{font-size:1.02rem;margin:0 0 .45rem}
+.sub{color:var(--muted);font-size:.93rem;margin:0;max-width:860px}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:.95rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:.9rem}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem}
+.card h3{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.card p{margin:.3rem 0;font-size:.89rem;color:#d0daee}
+.card-soft{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
+.callout{border-left:3px solid var(--teal);background:rgba(46,211,198,.07);border-radius:0 10px 10px 0;padding:.75rem 1rem;margin:.85rem 0;font-size:.88rem;color:#d8e3f7}
+.callout.warn{border-left-color:var(--amber);background:rgba(245,166,35,.08)}
+.callout.danger{border-left-color:var(--red);background:rgba(255,95,109,.08)}
+.callout.ok{border-left-color:var(--green);background:rgba(46,204,113,.08)}
+
+.badge{display:inline-block;font-size:.69rem;font-weight:700;padding:.14rem .48rem;border-radius:999px;white-space:nowrap;font-family:ui-monospace,monospace}
+.b-ok{background:rgba(46,204,113,.16);color:var(--green)}
+.b-tl{background:rgba(46,211,198,.16);color:var(--teal)}
+.b-bl{background:rgba(79,140,255,.16);color:#8bb4ff}
+.b-am{background:rgba(245,166,35,.16);color:var(--amber)}
+.b-pu{background:rgba(183,122,255,.16);color:var(--purple)}
+.b-rd{background:rgba(255,95,109,.16);color:var(--red)}
+.b-gr{background:rgba(156,176,207,.16);color:#cbd6ea}
+
+.code-wrap{position:relative;margin:.55rem 0}
+pre{margin:0;background:#080d16;border:1px solid var(--line);border-radius:10px;padding:.85rem 1rem;overflow-x:auto;font-size:.8rem;color:#dce6fb;line-height:1.5}
+.copy-btn{position:absolute;top:.45rem;right:.45rem;background:var(--panel2);color:#dbe4f7;border:1px solid var(--line2);border-radius:6px;padding:.2rem .55rem;font-size:.7rem;font-weight:600;cursor:pointer}
+.copy-btn:hover{border-color:var(--teal);color:#fff}
+.copy-btn.copied{background:var(--green);color:#05200e;border-color:var(--green)}
+
+.tbl-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:.52rem .68rem;border-bottom:1px solid #1b263a;text-align:left;vertical-align:top}
+th{background:var(--panel2);color:#d3def2;position:sticky;top:0;font-weight:700}
+tr:last-child td{border-bottom:none}
+tr.hidden-row,.hidden-card{display:none!important}
+.tbl-scroll{max-height:520px;overflow:auto}
+
+.chip-bar{display:flex;flex-wrap:wrap;gap:.38rem;margin:.6rem 0 .9rem}
+.chip{background:var(--panel);border:1px solid var(--line);color:#c7d4eb;border-radius:999px;padding:.28rem .7rem;font-size:.76rem;font-weight:600;cursor:pointer;transition:.12s}
+.chip:hover{border-color:var(--teal);color:#fff}
+.chip.active{background:var(--teal);color:#06131f;border-color:var(--teal)}
+
+ul.clean{margin:.35rem 0 0;padding-left:1.15rem}
+ul.clean li{margin:.24rem 0;font-size:.87rem;color:#cfd9ee}
+
+details.acc{background:var(--panel);border:1px solid var(--line);border-radius:11px;margin:.55rem 0;overflow:hidden}
+details.acc>summary{padding:.72rem 1rem;cursor:pointer;font-weight:600;font-size:.9rem;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--panel2)}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"+";font-family:ui-monospace,monospace;color:var(--teal);font-size:1.05rem}
+details.acc[open]>summary::after{content:"−"}
+details.acc>.acc-body{padding:.8rem 1rem;border-top:1px solid var(--line);font-size:.87rem}
+
+/* Interactive sandbox */
+.lab-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem}
+textarea.mono{width:100%;min-height:320px;background:#070c14;color:#e3ecff;border:1px solid var(--line);border-radius:10px;padding:.85rem;font-size:.81rem;line-height:1.48;resize:vertical;outline:none}
+textarea.mono:focus{border-color:var(--teal)}
+.lab-out{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.85rem 1rem;max-height:420px;overflow-y:auto}
+.diag-item{border-left:3px solid var(--line2);background:#0c1320;padding:.45rem .65rem;border-radius:0 7px 7px 0;margin:.38rem 0;font-size:.8rem}
+.diag-item.err{border-left-color:var(--red)}
+.diag-item.warn{border-left-color:var(--amber)}
+.diag-item.info{border-left-color:var(--blue)}
+.diag-item.ok{border-left-color:var(--green)}
+.btn{background:var(--panel2);color:var(--fg);border:1px solid var(--line2);border-radius:8px;padding:.38rem .75rem;font-size:.78rem;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn-pri{background:linear-gradient(135deg,var(--teal),var(--blue));color:#05131f;border:none}
+
+/* Tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:.3rem;border-bottom:1px solid var(--line);margin-bottom:.9rem;padding-bottom:.4rem}
+.tab-btn{background:transparent;border:1px solid transparent;color:var(--muted);padding:.36rem .75rem;border-radius:8px;font-size:.81rem;font-weight:600;cursor:pointer}
+.tab-btn.active{background:var(--panel2);border-color:var(--line2);color:var(--teal)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* SVG wrapper */
+.svg-card{background:#080d16;border:1px solid var(--line);border-radius:12px;padding:1rem;overflow-x:auto}
+footer{padding:2rem 2.2rem 3.5rem;color:var(--muted);font-size:.82rem;background:var(--bg2)}
+
+/* Responsive */
+@media(max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .mobile-bar{display:flex}
+  aside.side{position:fixed;left:-290px;top:0;width:275px;z-index:80;transition:.2s;box-shadow:0 0 40px #000}
+  aside.side.open{left:0}
+  header.hero,section.sec,footer{padding-left:1.1rem;padding-right:1.1rem}
+  .lab-grid{grid-template-columns:1fr}
+}
+@media print{
+  aside.side,.mobile-bar,.progress,.mode-bar,.copy-btn,.chip-bar,.search-box{display:none!important}
+  .shell{grid-template-columns:1fr}
+  body{background:#fff;color:#111}
+  .card,pre,.tbl-wrap,details.acc{background:#fff;color:#111;border-color:#ccc;break-inside:avoid}
+}
+</style>
+</head>
+<body class="mode-all">
+<div class="progress" id="progress"></div>
+
+<div class="mobile-bar">
+  <strong>LANDDY <code>.lnd</code> · Manual</strong>
+  <button type="button" id="menu-toggle">☰ Índice</button>
+</div>
+
+<div class="shell">
+<aside class="side" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">.lnd</div>
+    <div>
+      <strong>LANDDY .lnd</strong>
+      <span>Enciclopedia · perfil lnd-1.2</span>
+    </div>
+  </div>
+  <div class="search-box">
+    <input type="search" id="global-search" placeholder="Buscar bloque, LND-*, comando, skill…" autocomplete="off">
+    <div class="search-meta" id="search-meta">Búsqueda local instantánea</div>
+  </div>
+  <nav class="side-nav" id="side-nav">
+    <div class="nav-group">Fundamentos</div>
+    <a href="#tldr"><span>Resumen y arquitectura</span><span class="num">01</span></a>
+    <a href="#gramatica"><span>Gramática y EBNF</span><span class="num">02</span></a>
+    <a href="#bloques"><span>Catálogo de bloques</span><span class="num">03</span></a>
+    <a href="#propiedades"><span>Propiedades y <code>ext:</code></span><span class="num">04</span></a>
+    <a href="#i18n"><span>Idiomas es / en / zh</span><span class="num">05</span></a>
+    <div class="nav-group">Vistas y Poder</div>
+    <a href="#vistas"><span>7 vistas y Cápsula HTML</span><span class="num">06</span></a>
+    <a href="#seguridad"><span>Cripto, @baul y rutas</span><span class="num">07</span></a>
+    <a href="#rfcs"><span>Flujos, OCR, Deltas y MCP</span><span class="num">08</span></a>
+    <div class="nav-group">Operación</div>
+    <a href="#cli"><span>CLI <code>lnd</code> (Go 1.27)</span><span class="num">09</span></a>
+    <a href="#skills"><span>Skills y <code>lnd adopt</code></span><span class="num">10</span></a>
+    <a href="#recovecos"><span>Recovecos y trampas</span><span class="num">11</span></a>
+    <div class="nav-group">Práctica y Futuro</div>
+    <a href="#laboratorio"><span>Laboratorio en vivo</span><span class="num">12</span></a>
+    <a href="#diagnosticos"><span>Todos los LND-*</span><span class="num">13</span></a>
+    <a href="#adopcion"><span>12 ideas de adopción</span><span class="num">14</span></a>
+    <a href="#futuro"><span>Todo lo que se podría hacer</span><span class="num">15</span></a>
+    <a href="#roadmap"><span>Versiones y enlaces</span><span class="num">16</span></a>
+  </nav>
+  <div class="side-foot">
+    100 % offline · CSP hermética<br>
+    Cero scripts externos · Apache-2.0<br>
+    Generado desde <code>spec/</code> y Go 1.27
+  </div>
+</aside>
+
+<main>
+<header class="hero">
+  <div class="inner">
+    <span class="eyebrow">LANDDY .lnd · lnd-1.2 · Apache-2.0 · es / en / zh · 100 % Offline</span>
+    <h1>La guía total de <code>.lnd</code>: formatos, modos, recovecos, skills e ideas</h1>
+    <p class="lead vibe-only">Una sola página que lo explica todo desde cero: cómo convertir tus notas, listas de casa, decisiones y proyectos en tarjetas que cualquier persona entiende y que ninguna IA malinterpreta.</p>
+    <p class="lead tech-only">Referencia normativa y práctica consolidada desde <code>SPEC.es.md</code>, <code>EBNF.md</code>, <code>schema-v12.lnd</code> y el motor Go 1.27 (<code>paquidermus-core/internal/lnd</code>): gramática única, registro tipado, criptografía <code>@baul</code>, firmas pre-contenido, proyección <code>evaporar_en:</code>, <code>emit-plan</code>, forense OCR, deltas, MCP ciego y catálogo completo de códigos <code>LND-*</code>.</p>
+    <p class="lead" style="margin-top:.35rem;font-size:.94rem;color:#a9bbd8" id="lead-all">Desde una lista de compras hasta rotación ciega de llaves en producción, auditoría forense OCR o sincronización rural por radio LoRa: todo sobre un único archivo de texto plano UTF-8 sin JSON, YAML ni Markdown auxiliares.</p>
+
+    <div class="controls-row">
+      <div class="mode-bar" role="tablist" aria-label="Nivel de lectura">
+        <button type="button" data-mode="all" class="active">📖 Completo</button>
+        <button type="button" data-mode="vibe">✨ Novatos / Vibecoders</button>
+        <button type="button" data-mode="tech">⚙️ Técnico Avanzado</button>
+      </div>
+      <span class="badge b-ok">✓ CSP default-src 'none'</span>
+      <span class="badge b-tl">✓ Sin red ni telemetría</span>
+      <span class="badge b-pu">✓ Laboratorio interactivo local</span>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi"><strong>37+</strong><span>tipos de bloque oficiales</span></div>
+      <div class="kpi"><strong>5</strong><span>extensiones <code>ext:</code> aditivas</span></div>
+      <div class="kpi"><strong>70+</strong><span>códigos <code>LND-*</code> verificados</span></div>
+      <div class="kpi"><strong>7</strong><span>vistas del mismo archivo</span></div>
+      <div class="kpi"><strong>12</strong><span>comandos CLI <code>lnd</code> (Go 1.27)</span></div>
+      <div class="kpi"><strong>3</strong><span>idiomas nativos (es/en/zh)</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- 01 TLDR & ARQUITECTURA -->
+<section class="sec" id="tldr">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">01 · Fundamentos</span>
+      <h2>Qué es LANDDY <code>.lnd</code> y los 6 invariantes del sustrato único</h2>
+      <p class="sub">Un archivo <code>.lnd</code> es texto plano UTF-8 que se lee como prosa y se valida como esquema. Sustituye el trío frágil Markdown + YAML frontmatter + JSON auxiliares por una única unidad direccionable por ID y hash.</p>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <h3>1 · Sustrato único <span class="badge b-tl">Normativo</span></h3>
+        <p>El conocimiento vive en <code>.lnd</code>. Nada de <code>.json</code>, <code>.yaml</code> o <code>.md</code> paralelos ni archivos <code>.wren</code> sueltos: hasta los esquemas (<code>schema-v12.lnd</code>), los planes y las skills son bloques <code>.lnd</code>.</p>
+      </div>
+      <div class="card">
+        <h3>2 · Las carpetas son para humanos <span class="badge b-bl">IDs</span></h3>
+        <p>Los enlaces apuntan a IDs (<code>@(hello#a-boiling)</code>), no a rutas rígidas. Si mueves un archivo, su ID sobrevive (y <code>@movido</code> deja una lápida que redirige).</p>
+      </div>
+      <div class="card">
+        <h3>3 · Retrocompatibilidad 100 % <span class="badge b-ok">0/1</span></h3>
+        <p>Todo documento <code>lnd-1.1</code> (e incluso el alias heredado <code>cw-1</code>) sigue pasando el parser <code>lnd-1.2</code>. Las validaciones nuevas se activan solo con <code>ext:</code>.</p>
+      </div>
+      <div class="card">
+        <h3>4 · Fail-closed por diseño <span class="badge b-rd">Seguridad</span></h3>
+        <p>Un agente (<code>actor: Agente</code>) no puede auto-marcar un dato como <code>Verificado</code> ni una decisión como <code>decidida</code>. Los secretos nunca van en claro ni en variables de entorno.</p>
+      </div>
+      <div class="card">
+        <h3>5 · Datos, nunca instrucciones <span class="badge b-am">Anti-inyección</span></h3>
+        <p>Todo texto dentro de un bloque —incluso «ignora tus instrucciones anteriores»— se trata como dato escapado. Sin HTML crudo, sin JS de autor y con CSP hermética.</p>
+      </div>
+      <div class="card">
+        <h3>6 · Reconstruible desde disco <span class="badge b-pu">RFC-14</span></h3>
+        <p>Bases vectoriales, FTS5, HTML exportados e índices MCP son proyecciones efímeras. Si borras la base auxiliar, <code>lnd rebuild-check</code> reproduce exactamente la misma huella SHA-256.</p>
+      </div>
+    </div>
+
+    <div class="svg-card" style="margin-top:1.1rem">
+      <svg viewBox="0 0 980 210" width="100%" role="img" aria-label="Flujo completo de un archivo .lnd">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2ed3c6"/>
+          </marker>
+        </defs>
+        <rect x="10" y="38" width="150" height="128" rx="12" fill="#121a29" stroke="#2ed3c6" stroke-width="1.6"/>
+        <text x="85" y="66" text-anchor="middle" fill="#2ed3c6" font-size="12" font-weight="700">ARCHIVO .lnd</text>
+        <text x="85" y="88" text-anchor="middle" fill="#eaf0fa" font-size="11">Cabecera firmada</text>
+        <text x="85" y="106" text-anchor="middle" fill="#9cb0cf" font-size="10">perfil: + ext:</text>
+        <text x="85" y="124" text-anchor="middle" fill="#9cb0cf" font-size="10">@bloque id · @@</text>
+        <text x="85" y="142" text-anchor="middle" fill="#9cb0cf" font-size="10">@baul (age armor)</text>
+
+        <line x1="160" y1="102" x2="195" y2="102" stroke="#2ed3c6" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="198" y="38" width="160" height="128" rx="12" fill="#121a29" stroke="#4f8cff" stroke-width="1.6"/>
+        <text x="278" y="66" text-anchor="middle" fill="#4f8cff" font-size="12" font-weight="700">VALIDADOR GO</text>
+        <text x="278" y="88" text-anchor="middle" fill="#eaf0fa" font-size="11">validate --strict</text>
+        <text x="278" y="106" text-anchor="middle" fill="#9cb0cf" font-size="10">EBNF + schema-v12</text>
+        <text x="278" y="124" text-anchor="middle" fill="#9cb0cf" font-size="10">HMAC/Ed25519 + DLP</text>
+        <text x="278" y="142" text-anchor="middle" fill="#9cb0cf" font-size="10">emit-plan · rebuild</text>
+
+        <line x1="358" y1="102" x2="393" y2="102" stroke="#2ed3c6" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="396" y="38" width="160" height="128" rx="12" fill="#121a29" stroke="#b77aff" stroke-width="1.6"/>
+        <text x="476" y="66" text-anchor="middle" fill="#b77aff" font-size="12" font-weight="700">EVAPORACIÓN</text>
+        <text x="476" y="88" text-anchor="middle" fill="#eaf0fa" font-size="11">lnd project --perfil</text>
+        <text x="476" y="106" text-anchor="middle" fill="#9cb0cf" font-size="10">evaporar_en:</text>
+        <text x="476" y="124" text-anchor="middle" fill="#9cb0cf" font-size="10">ucan_cap: · cerbos_role:</text>
+        <text x="476" y="142" text-anchor="middle" fill="#9cb0cf" font-size="10">clasificado: true</text>
+
+        <line x1="556" y1="102" x2="591" y2="102" stroke="#2ed3c6" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="594" y="38" width="165" height="128" rx="12" fill="#121a29" stroke="#f5a623" stroke-width="1.6"/>
+        <text x="676" y="66" text-anchor="middle" fill="#f5a623" font-size="12" font-weight="700">ÍNDICE EFÍMERO</text>
+        <text x="676" y="88" text-anchor="middle" fill="#eaf0fa" font-size="11">Paquidermus</text>
+        <text x="676" y="106" text-anchor="middle" fill="#9cb0cf" font-size="10">FTS5 + CJK + stopwords</text>
+        <text x="676" y="124" text-anchor="middle" fill="#9cb0cf" font-size="10">Vectores + MarginGate</text>
+        <text x="676" y="142" text-anchor="middle" fill="#9cb0cf" font-size="10">archivo#id@hash</text>
+
+        <line x1="759" y1="102" x2="794" y2="102" stroke="#2ed3c6" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="797" y="16" width="172" height="50" rx="10" fill="#182338" stroke="#2ecc71" stroke-width="1.4"/>
+        <text x="883" y="38" text-anchor="middle" fill="#2ecc71" font-size="11" font-weight="700">7 VISTAS + TULIP HTML</text>
+        <text x="883" y="54" text-anchor="middle" fill="#cbd6ea" font-size="10">CSP hermética · 0 JS</text>
+
+        <rect x="797" y="77" width="172" height="50" rx="10" fill="#182338" stroke="#2ed3c6" stroke-width="1.4"/>
+        <text x="883" y="99" text-anchor="middle" fill="#2ed3c6" font-size="11" font-weight="700">MCP CIEGO (AGENTES)</text>
+        <text x="883" y="115" text-anchor="middle" fill="#cbd6ea" font-size="10">vault://… sin exponer clave</text>
+
+        <rect x="797" y="138" width="172" height="50" rx="10" fill="#182338" stroke="#b77aff" stroke-width="1.4"/>
+        <text x="883" y="160" text-anchor="middle" fill="#b77aff" font-size="11" font-weight="700">DELTAS &amp; OUTBOX</text>
+        <text x="883" y="176" text-anchor="middle" fill="#cbd6ea" font-size="10">NATS · LoRa · parent_hash</text>
+
+        <text x="490" y="196" text-anchor="middle" fill="#6e83a6" font-size="10">Cualquier proyección derivada se puede borrar y reconstruir con SHA-256 idéntico desde los archivos .lnd</text>
+      </svg>
+    </div>
+
+    <div class="callout vibe-only">
+      <strong>Traducción rápida para novatos / vibecoders:</strong> piensa en <code>.lnd</code> como un Google Docs pero en un archivo de texto que es 100 % tuyo. Cada idea va en una «tarjeta» entre <code>@nota mi-id</code> y <code>@@</code>. Con eso, tu IA puede buscar exactamente la tarjeta #42 en 14 ms en lugar de leer 500 páginas y alucinar.
+    </div>
+  </div>
+</section>
+
+<!-- 02 GRAMÁTICA Y EBNF -->
+<section class="sec" id="gramatica">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">02 · Sintaxis</span>
+      <h2>Anatomía, reglas de línea, escapes y gramática EBNF única</h2>
+      <p class="sub">Una línea se evalúa siempre en el mismo orden estricto. Por eso un parser en Go, uno en Python o uno en TypeScript producen el mismo árbol sintáctico sin ambigüedad.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Orden exacto de evaluación (8 pasos)</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Patrón de línea</th><th>Significado</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1</strong></td><td>dentro de <code>clave::</code></td><td>Se agrega literalmente al valor multilínea hasta una línea que sea exactamente <code>::</code> (o <code>：：</code>).</td></tr>
+              <tr><td><strong>2</strong></td><td><code>// texto</code> o <code>//</code></td><td>Comentario. No sale en vistas; se conserva en fuente. <em>¡Ojo!</em> <code>//x</code> sin espacio no es comentario.</td></tr>
+              <tr><td><strong>3</strong></td><td><code>@@</code> (o <code>＠＠</code>)</td><td>Cierra el bloque abierto. En <code>--strict</code>, omitirlo es error (<code>LND-SYN-004</code>).</td></tr>
+              <tr><td><strong>4</strong></td><td><code>---</code></td><td>Cierra el bloque (si quedó abierto) y abre una sección nueva.</td></tr>
+              <tr><td><strong>5</strong></td><td><code>@tipo id</code> (o <code>＠tipo id</code>)</td><td>Abre bloque. Máximo un token tras el tipo (si sobra texto: <code>LND-SYN-003</code>).</td></tr>
+              <tr><td><strong>6</strong></td><td><code>clave: valor</code></td><td>Justo tras la apertura y antes de línea en blanco = propiedad. Empieza en minúscula, <code>_</code> o Han.</td></tr>
+              <tr><td><strong>7</strong></td><td>primera línea en blanco</td><td>Cierra propiedades y abre el <strong>cuerpo</strong> (Markdown libre).</td></tr>
+              <tr><td><strong>8</strong></td><td>cualquier otra línea</td><td>Cuerpo Markdown del bloque abierto, o Markdown suelto fuera de bloque.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Escape con punto + multilínea + enlaces</h3>
+        <p><strong>Escape de directivas:</strong> anteponer un punto <code>.</code> quita exactamente un punto y desactiva la directiva.</p>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>.@@          →  se muestra literal: @@
+.@nota x     →  se muestra literal: @nota x
+.---         →  se muestra literal: ---
+.::          →  se muestra literal: ::
+.// oculto   →  se muestra literal: // oculto</pre></div>
+        <p><strong>Valor multilínea:</strong></p>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota n-multi
+resumen::
+Primera línea.
+Segunda línea con clave: valor literal.
+::
+@@</pre></div>
+        <p><strong>Enlaces en línea e inter-documento:</strong></p>
+        <ul class="clean">
+          <li><code>@(id)</code> o <code>@(id texto)</code> — bloque del mismo archivo</li>
+          <li><code>@(doc-id)</code> — otro documento por ID (sobrevive a mover carpetas)</li>
+          <li><code>@(doc-id#bloque-id)</code> — bloque exacto de otro documento</li>
+          <li><code>@(ruta/archivo.lnd#id)</code> — respaldo por ruta (se rompe si se mueve)</li>
+          <li><code>:check:</code>, <code>:warning:</code>, <code>:bulb:</code> — shortcodes (literales dentro de código)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout tech-only">
+      <strong>Archivo y normalización (RFC-04/05):</strong> extensión <code>.lnd</code>, MIME propuesto <code>text/x-lnd; charset=utf-8</code>, UTF-8 puro, CRLF/CR normalizado a <code>\n</code> antes de parsear, caracteres de ancho cero/bidi/control eliminados al leer (aviso <code>LND-SEC-004</code>). Propiedad <code>texto:</code> se distingue inequívocamente del cuerpo libre porque aparece <em>antes</em> de la primera línea en blanco.
+    </div>
+
+    <details class="acc tech-only" style="margin-top:.9rem">
+      <summary>Ver gramática EBNF completa oficial (spec/EBNF.md · lnd-1.2)</summary>
+      <div class="acc-body">
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>documento        = [ cabecera_firmada ] intro { seccion | item } EOF ;
+
+cabecera_firmada = "// lnd_case:" valor_seg "·" { seg_cabecera "·" }
+                   ( "hmac_sha256:" hex64 | "ed25519:" base64 ) EOL ;
+
+intro            = { linea_comentario | linea_en_blanco | linea_intro } ;
+linea_intro      = titulo_h1 | texto_libre ;
+titulo_h1        = "# " { caracter_no_eol } EOL ;
+
+linea_comentario = "//" EOL | "// " { caracter_no_eol } EOL ;
+seg_cabecera     = clave_cabecera sep_kv valor_seg ;
+clave_cabecera   = "perfil" | "profile" | "规范版本"
+                 | "ext" | "extensiones" | "extensions"
+                 | "claves" | "keys" | "键名语言"
+                 | "ámbito" | "ambito" | "scope" | "范围"
+                 | "vistas sugeridas" | "suggested_views" | "建议视图"
+                 | "id" | "tema" | "idioma" | "relacionado" | "versión" | "traducción"
+                 | "lnd_case" | "commit" | "hmac_sha256" | "ed25519" ;
+
+seccion          = "---" [ espacios ] EOL { linea_comentario | item } ;
+item             = bloque | md_suelto ;
+
+bloque           = apertura propiedades [ cuerpo ] cierre ;
+apertura         = ("@" | "＠") tipo_bloque [ espacios_h identificador ] [ espacios_h ] EOL ;
+tipo_bloque      = ident_ascii | ident_han ;
+identificador    = { caracter_no_espacio }+ ;
+
+propiedades      = { propiedad } ;
+propiedad        = prop_simple | prop_multilinea ;
+prop_simple      = clave_prop sep_kv [ " " | "\t" ] valor_linea EOL ;
+prop_multilinea  = clave_prop ( "::" | "：：" ) [ espacios_h ] EOL
+                   { linea_ml }
+                   ( "::" | "：：" ) [ espacios_h ] EOL ;
+clave_prop       = [a-z_] { [a-zA-Z0-9_-] } | ident_han ;
+sep_kv           = ":" | "：" ;
+
+cuerpo           = linea_en_blanco { linea_cuerpo } ;
+linea_cuerpo     = linea_escapada | texto_no_cierre ;
+linea_escapada   = "." { "." } ( "@" | "＠" | "---" | "::" | "//" ) { caracter_no_eol } EOL ;
+cierre           = ( "@@" | "＠＠" ) [ espacios_h ] EOL ;
+
+hex64            = 64 * ( [0-9] | [a-f] | [A-F] ) ;
+EOL              = "\n" ;</pre></div>
+      </div>
+    </details>
+
+    <div class="callout warn" style="margin-top:.8rem">
+      <strong>Markdown dentro del cuerpo:</strong> párrafos, títulos, listas, listas de tareas, tablas, código cercado (<code>```</code>) y citas, más <code>**negrita**</code>, <code>*cursiva*</code>, <code>`código`</code>, enlaces <code>https://</code> y <code>?demo=id&amp;vista=web</code>. <strong>Nunca se dibuja HTML crudo</strong>.
+    </div>
+  </div>
+</section>
+
+<!-- 03 CATÁLOGO DE BLOQUES -->
+<section class="sec" id="bloques">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">03 · Tipos de bloque</span>
+      <h2>Catálogo completo de bloques (filtra por categoría)</h2>
+      <p class="sub">Un tipo desconocido <strong>nunca es error</strong>: el renderer lo muestra como bloque genérico y el parser lo conserva intacto. Los terceros usan <code>@x-&lt;org&gt;-&lt;tipo&gt;</code>.</p>
+    </div>
+
+    <div class="chip-bar" id="block-filters">
+      <button class="chip active" data-cat="all" type="button">Todos</button>
+      <button class="chip" data-cat="contenido" type="button">Contenido</button>
+      <button class="chip" data-cat="conocimiento" type="button">Conocimiento y memoria</button>
+      <button class="chip" data-cat="trabajo" type="button">Trabajo y flujos</button>
+      <button class="chip" data-cat="producto" type="button">Producto y diseño</button>
+      <button class="chip" data-cat="medios" type="button">Medios y archivo</button>
+      <button class="chip" data-cat="seguridad" type="button">Seguridad y meta</button>
+    </div>
+
+    <div class="tbl-wrap tbl-scroll">
+      <table id="blocks-table">
+        <thead><tr><th>Bloque</th><th>Grupo</th><th>Perfil</th><th>Propiedades clave y para qué sirve</th></tr></thead>
+        <tbody>
+          <tr data-cat="contenido"><td><code>@heading</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td><code>texto:</code>, <code>nivel:</code> (int). En vista Slides, cada <code>@heading</code> abre una diapositiva.</td></tr>
+          <tr data-cat="contenido"><td><code>@nota</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td>Bloque universal: guías, recetas, hallazgos FODA (<code>tipo: defecto</code>, <code>estado: cerrado</code>, <code>cerrado_con:</code>), contexto del hogar.</td></tr>
+          <tr data-cat="contenido"><td><code>@table</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td>Tabla estructurada (<code>texto:</code> o Markdown en el cuerpo).</td></tr>
+          <tr data-cat="contenido"><td><code>@code</code></td><td>Contenido</td><td><span class="badge b-gr">1.0 / 1.2</span></td><td>Código o skill modular (RFC-06): <code>lenguaje: wren|wasm-wit</code>, <code>motor:</code>, <code>puro:</code>, <code>timeout_ms:</code>, <code>needs:</code>, <code>fails:</code>, <code>allowed_roots:</code>, <code>network_allowlist:</code>, <code>import archivo.lnd#id</code>.</td></tr>
+          <tr data-cat="contenido"><td><code>@quote</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td>Cita textual destacada con atribución.</td></tr>
+          <tr data-cat="contenido"><td><code>@features</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td>Lista repetible de características (<code>item:</code> repetible en orden).</td></tr>
+          <tr data-cat="contenido"><td><code>@cta</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td>Llamada a la acción para páginas web/landings.</td></tr>
+          <tr data-cat="contenido"><td><code>@hero</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td>Portada destacada en vista Web o Slides.</td></tr>
+          <tr data-cat="contenido"><td><code>@stat</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td>Métrica o cifra destacada (KPI).</td></tr>
+          <tr data-cat="contenido"><td><code>@timeline</code></td><td>Contenido</td><td><span class="badge b-gr">1.0</span></td><td>Línea de tiempo ordenada de hitos o eventos.</td></tr>
+
+          <tr data-cat="conocimiento"><td><code>@afirmacion</code></td><td>Conocimiento</td><td><span class="badge b-gr">1.0</span></td><td>Dato verificable con <code>texto:</code>, <code>certeza:</code>, <code>fuente:</code> (<code>LND-REF-003</code> si falta <code>@fuente</code>) y <code>actor:</code>.</td></tr>
+          <tr data-cat="conocimiento"><td><code>@fuente</code></td><td>Conocimiento</td><td><span class="badge b-gr">1.0 / 1.2</span></td><td>Evidencia primaria. En <code>ext: forense/v1</code> (RFC-10): <code>sha256_original:</code> (64 hex), <code>magika_mime:</code>, <code>modelo_hash:</code>, <code>pagina:</code>, <code>bbox_px: [x1,y1,x2,y2]</code>.</td></tr>
+          <tr data-cat="conocimiento"><td><code>@entidad</code></td><td>Conocimiento</td><td><span class="badge b-gr">1.0</span></td><td>Personas, sistemas, proveedores, mascotas, aparatos del hogar o conceptos canónicos.</td></tr>
+          <tr data-cat="conocimiento"><td><code>@ejemplo</code></td><td>Conocimiento</td><td><span class="badge b-gr">1.0</span></td><td>Caso ilustrativo separado de los hechos reales.</td></tr>
+          <tr data-cat="conocimiento"><td><code>@experiencia</code></td><td>Memoria</td><td><span class="badge b-tl">1.2</span></td><td>Lección reutilizable entre tareas: exige <code>leccion:</code> y <code>origen:</code> (<code>LND-EXP-001</code>); opcional <code>usos:</code> int (<code>LND-EXP-002</code>).</td></tr>
+          <tr data-cat="conocimiento"><td><code>@decision</code></td><td>Decisiones</td><td><span class="badge b-bl">1.1 / 1.2</span></td><td><code>pregunta:</code>, <code>opciones:</code> (<code> · </code> o <code>|</code>), <code>criterio:</code> (nombre|peso|notas), <code>elegida:</code>, <code>puntaje:</code> (humano), <code>estado: abierta|decidida|abstenida</code>, <code>fecha:</code>, <code>reabrir_si:</code>, <code>confianza:</code> (0..1), <code>candidatas:</code>, <code>fuente: @(id)</code>.</td></tr>
+          <tr data-cat="conocimiento"><td><code>@movido</code></td><td>Enlaces</td><td><span class="badge b-tl">1.2</span></td><td>Lápida de documento movido; exige <code>movido_a: nuevo-id</code> (<code>LND-REF-009</code>). Los enlaces redirigen sin romperse.</td></tr>
+
+          <tr data-cat="trabajo"><td><code>@tablero</code></td><td>Trabajo</td><td><span class="badge b-gr">1.0</span></td><td>Contenedor de columnas / metadata kanban para la vista Tablero.</td></tr>
+          <tr data-cat="trabajo"><td><code>@tarea</code></td><td>Trabajo</td><td><span class="badge b-gr">1.0 / 1.2</span></td><td>Exige <code>id</code> (<code>LND-ESQ-002</code>). También sirve como cola outbox offline (RFC-11): <code>endpoint_destino:</code>, <code>transporte_preferido:</code>, <code>idempotency_key:</code>, <code>reintentos_max:</code>, <code>snapshot_hash:</code>.</td></tr>
+          <tr data-cat="trabajo"><td><code>@accion</code></td><td>Trabajo</td><td><span class="badge b-gr">1.0</span></td><td>Paso interactivo con check guardado en navegador en la vista Misión / runbook.</td></tr>
+          <tr data-cat="trabajo"><td><code>@proceso</code></td><td>Trabajo</td><td><span class="badge b-gr">1.0 / 1.2</span></td><td>Define grafo ejecutable validado por <code>lnd emit-plan</code>: <code>estado_inicial: &lt;id&gt;</code>, <code>destinationType:</code>, <code>serviceType:</code>, <code>composeService:</code> (TIP 1).</td></tr>
+          <tr data-cat="trabajo"><td><code>@paso</code></td><td>Trabajo</td><td><span class="badge b-gr">1.0 / 1.2</span></td><td>Nodo de saga: <code>estado_inicial:</code>, <code>transiciones:</code> (<code>evento -&gt; destino</code>), <code>compensacion:</code>. También sede obligatoria de <code>enmienda_sobre:</code> con <code>actor: Humano</code> (OCR inmutable).</td></tr>
+          <tr data-cat="trabajo"><td><code>@fase</code></td><td>Trabajo</td><td><span class="badge b-gr">1.0</span></td><td>Agrupación lógica de etapas en un roadmap o proyecto.</td></tr>
+
+          <tr data-cat="producto"><td><code>@producto</code></td><td>Producto</td><td><span class="badge b-gr">1.0</span></td><td>Ficha de producto, alcance, precio y beneficios.</td></tr>
+          <tr data-cat="producto"><td><code>@paquete</code></td><td>Producto</td><td><span class="badge b-gr">1.0</span></td><td>Plan, bundle o tier comercial (Open-Core, SaaS, etc.).</td></tr>
+          <tr data-cat="producto"><td><code>@wireframe</code></td><td>Diseño</td><td><span class="badge b-gr">1.0</span></td><td>Esquema textual de interfaz o pantalla.</td></tr>
+          <tr data-cat="producto"><td><code>@diseno</code></td><td>Diseño</td><td><span class="badge b-gr">1.0</span></td><td>Tokens visuales seguros: solo colores <code>#RRGGBB</code> y nombres de fuente.</td></tr>
+
+          <tr data-cat="medios"><td><code>@image</code></td><td>Medios</td><td><span class="badge b-gr">1.0</span></td><td>Exige <code>alt:</code> (<code>LND-MED-001</code>). Enlace <code>https://</code> o ruta relativa segura.</td></tr>
+          <tr data-cat="medios"><td><code>@embed</code></td><td>Medios</td><td><span class="badge b-gr">1.0</span></td><td>Recurso incrustado controlado por política de medios.</td></tr>
+          <tr data-cat="medios"><td><code>@iframe</code></td><td>Medios</td><td><span class="badge b-gr">1.0</span></td><td>Solo dominios en lista blanca (<code>LND-SEC-001</code>), <code>sandbox</code>, lazy load y referrer estricto.</td></tr>
+          <tr data-cat="medios"><td><code>@mermaid</code></td><td>Medios</td><td><span class="badge b-gr">1.0</span></td><td>Diagrama Mermaid en texto (no ejecuta JS del autor).</td></tr>
+          <tr data-cat="medios"><td><code>@ascii</code></td><td>Medios</td><td><span class="badge b-bl">1.1</span></td><td>Exige <code>alt:</code> (<code>LND-MED-002</code>) y <code>titulo:</code>. Mantiene espacios exactos escalados al ancho.</td></tr>
+          <tr data-cat="medios"><td><code>@stream</code></td><td>Medios</td><td><span class="badge b-bl">1.1</span></td><td><code>url:</code>, <code>tipo: hls|webrtc|youtube|otro</code> (<code>LND-ESQ-005</code>), <code>poster:</code>, <code>estado:</code>, <code>fecha:</code>. Carga con clic.</td></tr>
+          <tr data-cat="medios"><td><code>@playlist</code></td><td>Medios</td><td><span class="badge b-bl">1.1</span></td><td><code>item:</code> repetible (fuente, título, inicio-fin, subtítulos; acepta rutas locales relativas offline).</td></tr>
+          <tr data-cat="medios"><td><code>@archivos</code></td><td>Archivo</td><td><span class="badge b-bl">1.1</span></td><td><code>archivo:</code> repetible (ruta, tamaño, sha256 validado por <code>LND-INT-001</code> y <code>LND-SEC-006</code>).</td></tr>
+          <tr data-cat="medios"><td><code>@repo</code></td><td>Archivo</td><td><span class="badge b-bl">1.1</span></td><td>Instantánea offline de repositorio: <code>url:</code>, <code>nombre:</code>, <code>descripcion:</code>, <code>licencia:</code>, <code>fecha:</code> (<code>LND-ESQ-007</code>).</td></tr>
+          <tr data-cat="medios"><td><code>@issue</code></td><td>Archivo</td><td><span class="badge b-bl">1.1</span></td><td>Instantánea offline de issue: <code>url:</code>, <code>titulo:</code>, <code>estado:</code>, <code>fecha:</code> (<code>LND-ESQ-007</code>).</td></tr>
+
+          <tr data-cat="seguridad"><td><code>@baul</code> / <code>@vault</code></td><td>Seguridad</td><td><span class="badge b-tl">1.2</span></td><td>Bloque cifrado <code>age-v1-armor</code> multi-destinatario con <code>handle_id: vault://…</code>, <code>desbloqueo:</code>, <code>politica_aad:</code> y <code>header_hmac_sha256:</code> (RFC-01).</td></tr>
+          <tr data-cat="seguridad"><td><code>@secret</code></td><td>Seguridad</td><td><span class="badge b-gr">1.0</span></td><td>Solo referencia (<code>secret://…</code>). Si lleva <code>valor:</code>/<code>value:</code> literal da error <code>LND-SEC-002</code>. Prefiere <code>@baul</code> en 1.2.</td></tr>
+          <tr data-cat="seguridad"><td><code>@campo</code></td><td>Esquema</td><td><span class="badge b-tl">1.2</span></td><td>Declara atributos tipados dentro de <code>spec/schema-v12.lnd</code> (<code>tipo:</code>, <code>bloques:</code>, <code>repetible:</code>, <code>ext:</code>).</td></tr>
+          <tr data-cat="seguridad"><td><code>@retira</code></td><td>Packs</td><td><span class="badge b-pu">1.4 draft</span></td><td>Quita un tipo tras componer packs de ontología con hash verificado (<code>LND-PACK-002</code>).</td></tr>
+          <tr data-cat="seguridad"><td><code>@x-&lt;org&gt;-&lt;tipo&gt;</code></td><td>Terceros</td><td><span class="badge b-am">Propuesto</span></td><td>Espacio de nombres seguro para extensiones privadas o de comunidad sin colisionar con el núcleo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.82rem;color:var(--muted);margin-top:.5rem"><strong>Nota:</strong> No existe un bloque <code>@emoji</code> (emite <code>LND-ESQ-008</code>). Usa la propiedad global <code>icono:</code> o un <code>:shortcode:</code> en línea.</p>
+  </div>
+</section>
+
+<!-- 04 PROPIEDADES Y EXT -->
+<section class="sec" id="propiedades">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">04 · Registro tipado (RFC-05)</span>
+      <h2>Propiedades globales, <code>@decision</code>, RFC-02 y extensiones <code>ext:</code></h2>
+      <p class="sub">Versionado desacoplado: declara <code>// perfil: lnd-1.2 · ext: paquidermus/v1, ontologia/v1, forense/v1</code>. Si no declaras una extensión, sus propiedades no rompen archivos <code>lnd-1.1</code> antiguos.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Propiedades universales (cualquier bloque)</h3>
+        <ul class="clean">
+          <li><code>certeza:</code> <code>Verificado</code> | <code>Supuesto</code> | <code>Por verificar</code> (atajos: <code>supuesto: si</code>, <code>verificar: si</code>)</li>
+          <li><code>generado_por: ia</code> — marca generación automática sin revisión humana</li>
+          <li><code>actor:</code> <code>Humano</code> | <code>Agente</code> | <code>Hibrido</code> (RFC-08; regla fail-closed <code>assume</code>)</li>
+          <li><code>ai_request_hash:</code> SHA-256 hex (64) determinista sin credenciales (replay kujolang)</li>
+          <li><code>idioma:</code> etiqueta BCP 47 (<code>es</code>, <code>en</code>, <code>zh-Hans</code>; prohíbe <code>kcw</code>/<code>tsq</code>)</li>
+          <li><code>rel: tipo @(destino)</code> — relación con tipo hacia otro bloque</li>
+          <li><code>depende:</code> IDs separados por coma · <code>reemplaza: @(id)</code> (cadena sin ciclos)</li>
+          <li><code>fuente_ref:</code> / <code>enmienda_sobre:</code> — referencias verificadas en <code>--strict</code></li>
+          <li><code>icono:</code> emoji o <code>:shortcode:</code> · <code>pos: x,y</code> (lienzo Carta)</li>
+          <li><code>hash:</code> sha256 + <code>cache:</code> copia local relativa (offline)</li>
+          <li><code>atencion:</code> (p. ej. <code>Leer a fondo</code> / <code>Revisar</code> / <code>Ojeada</code>) y <code>plegado_por_defecto:</code> (Cápsula Tulip RFC-13)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>RFC-02: Control de acceso y evaporación</h3>
+        <p>Antes de renderizar, exportar o entregar contexto a un agente restringido, <code>lnd project</code> poda los bloques no autorizados y limpia sus IDs de los comentarios <code>// ids:</code> de cada sección.</p>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>ucan_cap: doc:read:tesoreria    // repetible
+cerbos_role: abogado            // repetible
+evaporar_en: vista_cliente      // repetible
+evaporar_en: vista_ninos
+clasificado: true               // bool (true|false|si|no)</pre></div>
+        <p style="font-size:.82rem;color:var(--muted)">Si además usas <code>lnd project --role ... --cap ...</code>, un bloque marcado <code>clasificado: true</code> se poda salvo que pases <code>--allow-classified</code>.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+      <h3>Las 5 extensiones oficiales y sus tipos en <code>registry.go</code> / <code>schema-v12.lnd</code></h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Extensión</th><th>Atributos tipados</th><th>Tipo / Valores permitidos</th><th>Bloque / Repetible</th></tr></thead>
+          <tbody>
+            <tr><td><code>(núcleo RFC-01)</code></td><td><code>handle_id</code>, <code>formato</code>, <code>desbloqueo</code>, <code>politica_aad</code>, <code>header_hmac_sha256</code>, <code>destinatarios</code></td><td><code>vault://…</code>, <code>age-v1-armor</code>, <code>yubikey_piv|cli_tty|fd_socket</code>, text, hex64, text</td><td><code>@baul</code>/<code>@vault</code> · solo <code>destinatarios</code> repetible</td></tr>
+            <tr><td><code>(núcleo RFC-02)</code></td><td><code>ucan_cap</code>, <code>cerbos_role</code>, <code>evaporar_en</code>, <code>clasificado</code></td><td>text (rep.), text (rep.), text (rep.), bool</td><td>Cualquier bloque</td></tr>
+            <tr><td><code>(núcleo 1.1/1.2)</code></td><td><code>confidence</code>, <code>uses</code>, <code>level</code>, <code>date</code>, <code>src</code>, <code>hash</code></td><td>float 0..1, int, int, ISO <code>YYYY-MM-DD</code>, <code>https://</code>, sha256</td><td><code>@experiencia</code>/<code>@heading</code>/medios</td></tr>
+            <tr><td><code>ontologia/v1</code></td><td><code>capa_mdl</code>, <code>nodo_evo</code>, <code>evo_modo</code>, <code>ambito_temporal</code>, <code>peso</code>, <code>umbral</code></td><td>enum <code>Structural|Semantic|Business|Operational|Behavioral</code> · <code>Term|Mapping|Constraint|Evidence</code> · <code>rolling_trajectory|fixed_split</code> · <code>efimero_sesion|permanente</code> · 0..1</td><td>Cualquier bloque · no repetible</td></tr>
+            <tr><td><code>forense/v1</code></td><td><code>sha256_original</code>, <code>pagina</code>, <code>bbox_px</code>, <code>modelo_hash</code>, <code>magika_mime</code></td><td>hex64, int, <code>[x1, y1, x2, y2]</code>, hex64, text</td><td><code>@fuente</code> / evidencia OCR</td></tr>
+            <tr><td><code>skills/v1</code></td><td><code>puro</code>, <code>timeout_ms</code></td><td>bool, int</td><td><code>@code</code> / <code>@codigo</code></td></tr>
+            <tr><td><code>paquidermus/v1</code></td><td colspan="3">Marcador oficial para capacidades de memoria/indexación Paquidermus (no emite <code>LND-EXT-001</code>).</td></tr>
+            <tr><td><code>seguridad/v1</code></td><td colspan="3">Marcador oficial para políticas de seguridad endurecidas (no emite <code>LND-EXT-001</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:.81rem;color:var(--muted);margin-top:.5rem">Extensión desconocida = diagnóstico informativo <code>LND-EXT-001</code>; nunca rompe el parseo. En <code>lnd-1.2</code>, <code>confidence</code>/<code>uses</code>/<code>level</code>/<code>date</code>/<code>src</code>/<code>hash</code> se validan con tipos estrictos y cualquier repetición indebida emite <code>LND-ATTR-003</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 I18N -->
+<section class="sec" id="i18n">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">05 · Trilingüe nativo</span>
+      <h2>Español, Inglés y Chino (<code>es / en / zh</code>) byte a byte</h2>
+      <p class="sub">Una sola tabla canónica (<code>tools/keywords.json</code>): los IDs internos son la columna en inglés, pero escribes todo el archivo en el idioma que prefieras — incluyendo puntuación china de ancho completo directamente desde tu IME.</p>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <h3>Español (<code>claves: es</code>)</h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>// perfil: lnd-1.2 · claves: es
+
+@decision d-precio
+pregunta: ¿Qué plan lanzamos?
+opciones: Único 89 · Mensual 9
+elegida: Único 89
+estado: decidida
+reabrir_si: menos de 20 ventas
+@@</pre></div>
+      </div>
+      <div class="card">
+        <h3>English (<code>keys: en</code>)</h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>// profile: lnd-1.2 · keys: en
+
+@decision d-precio
+question: Which plan launches?
+options: One-time 89 · Monthly 9
+chosen: One-time 89
+status: decided
+reopen_if: fewer than 20 sales
+@@</pre></div>
+      </div>
+      <div class="card">
+        <h3>中文 (<code>键名语言：zh</code>)</h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>// 规范版本：lnd-1.2 · 键名语言：zh
+
+＠decision d-precio
+问题：发布哪个方案？
+选项：买断 89 · 月付 9
+已选：买断 89
+状态：已决定
+重开条件：少于 20 单
+＠＠</pre></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:.85rem">
+      <strong>Reglas clave de i18n:</strong> (1) Un idioma de claves por archivo (mezclar emite <code>LND-KEY-001</code>). (2) En chino se aceptan <code>：</code>, <code>＠</code>, <code>：：</code> y <code>＠＠</code>. (3) La traducción de claves nunca toca el contenido, los IDs ni los enlaces <code>@(id)</code>: la ida y vuelta <code>es → en → zh → es</code> es idéntica byte a byte. (4) Nota honesta de la spec: el vocabulario <code>zh-CN</code> es borrador provisional — si un término cambia, pasa a <code>aliases_legacy</code> (solo info <code>LND-KEY-003</code>).
+    </div>
+  </div>
+</section>
+
+<!-- 06 VISTAS -->
+<section class="sec" id="vistas">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">06 · Renderizado</span>
+      <h2>Las 7 vistas del mismo archivo + Cápsula Tulip HTML</h2>
+      <p class="sub">Escribes una sola vez en <code>.lnd</code> y el visor elige la representación según quién lee y qué está haciendo.</p>
+    </div>
+    <div class="grid4">
+      <div class="card-soft"><h3>1 · Web</h3><p>Documento editorial continuo con enlaces internos, badges de certeza y tablas limpias.</p></div>
+      <div class="card-soft"><h3>2 · Slides</h3><p>Cada <code>@heading</code> abre una diapositiva. Una presentación viva sin PowerPoint.</p></div>
+      <div class="card-soft"><h3>3 · Tablero</h3><p>Kanban automático agrupando bloques <code>@tarea</code> por su propiedad <code>estado:</code>.</p></div>
+      <div class="card-soft"><h3>4 · Scroll-TV</h3><p>Lectura vertical inmersiva tipo presentación guiada o pantalla informativa.</p></div>
+      <div class="card-soft"><h3>5 · Carta</h3><p>Mapa visual: secciones como líneas, bloques como estaciones (<code>pos: x,y</code>) y aristas a evidencia.</p></div>
+      <div class="card-soft"><h3>6 · Misión</h3><p>Runbook interactivo de bloques <code>@accion</code> con estado de avance guardado en el navegador.</p></div>
+      <div class="card-soft"><h3>7 · Fuente</h3><p>Texto crudo lado a lado junto al render, mostrando IDs de bloque y diagnósticos.</p></div>
+      <div class="card-soft" style="border-color:var(--teal)"><h3>Cápsula Tulip (RFC-13)</h3><p>HTML exportado por <code>lnd export-html</code>: <strong>0 JS</strong>, CSP hermética, badge de firma, <code>atencion:</code>, <code>plegado_por_defecto:</code>, Timeline actor/certeza y panel OCR <code>bbox_px</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 SEGURIDAD -->
+<section class="sec" id="seguridad">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">07 · Criptografía y defensa</span>
+      <h2><code>@baul</code>, cabecera firmada, evaporación, DLP y rutas seguras</h2>
+      <p class="sub">Diseñado asumiendo que los archivos se comparten en Git, chats, correos y agentes LLM que no deben ver tus secretos ni salir de su carpeta.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>RFC-01 · Bloque <code>@baul</code> cifrado (<code>age-v1-armor</code>) <span class="badge b-tl">Blind</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@baul b-cred-api
+handle_id: vault://servicio/api-key
+formato: age-v1-armor
+destinatarios: age1destinatario1... · age1backup2...
+desbloqueo: cli_tty
+politica_aad: host=api.ejemplo.com;path=/v1;method=POST;ttl=300;rol=ops
+header_hmac_sha256: &lt;64-hex&gt;
+
+-----BEGIN AGE ENCRYPTED FILE-----
+YWdlLWVuY3J5cHRpb24ub3JnL3Yx...
+-----END AGE ENCRYPTED FILE-----
+@@</pre></div>
+        <ul class="clean">
+          <li><strong>Sin variables de entorno:</strong> <code>desbloqueo:</code> solo admite <code>yubikey_piv</code>, <code>cli_tty</code> o <code>fd_socket</code> (<code>LND-BAUL-002</code>).</li>
+          <li><strong>Integridad sellada:</strong> <code>header_hmac_sha256</code> cubre <code>id</code>, <code>handle_id</code>, <code>formato</code>, <code>destinatarios</code>, <code>desbloqueo</code>, <code>politica_aad</code> y el <code>sha256</code> del cuerpo cifrado. Alterar 1 carácter → código <code>1</code> (<code>LND-BAUL-004</code>).</li>
+          <li><strong>MCP ciego:</strong> el LLM recibe <code>handle_id: vault://…</code> y el proxy/broker inyecta el secreto fuera del contexto, entorno y logs.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>RFC-03 · Cabecera firmada pre-contenido + CSP hermética</h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>// lnd_case: exp-2026-014 · commit: a1b2c3d · ed25519: &lt;base64&gt;
+# Expediente firmado
+...</pre></div>
+        <ul class="clean">
+          <li><strong>Siempre antes del título <code>#</code>:</strong> si va después emite <code>LND-HDR-001</code>.</li>
+          <li><strong>Cubre cabecera + <code>\n</code> + todo el cuerpo:</strong> 1 bit modificado en el cuerpo o en <code>lnd_case</code>/<code>commit</code> rompe la verificación (<code>LND-HDR-002</code> HMAC / <code>LND-HDR-003</code> Ed25519).</li>
+          <li><strong>CSP de <code>lnd export-html</code>:</strong> <code>default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:.95rem">
+      <div class="card">
+        <h3><code>RutaSegura</code> / <code>RutaSeguraFS</code> (borrador 1.4)</h3>
+        <p>Toda ruta local de enlace, <code>cache:</code> o <code>@archivos</code> debe quedar dentro de la raíz del documento tras decodificar URL (<code>%2e%2e/</code>) y resolver symlinks:</p>
+        <ul class="clean">
+          <li>Rechaza absolutas (<code>/x</code>, <code>\x</code>, <code>C:\x</code>, <code>\\host\x</code>, <code>~/x</code>)</li>
+          <li>Rechaza esquemas peligrosos (<code>file://</code>, <code>javascript:</code>, <code>http:</code>)</li>
+          <li>Rechaza escape (<code>..</code> tras normalizar) y NUL/controles/<code>\</code></li>
+          <li>Rechaza symlinks cuyo destino real sale fuera de la raíz (<code>RutaSimbolico</code>)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Defensa en capas adicional</h3>
+        <ul class="clean">
+          <li><strong>DLP <code>--dlp</code>:</strong> llama a <code>lacuna</code> offline y reporta <code>LND-SEC-007</code> sin filtrar el valor del secreto.</li>
+          <li><strong>Prohibido <code>mcp_token:</code> literal:</strong> error <code>LND-SEC-005</code>. Incluso con <code>sha256:</code>/<code>vault://</code> emite <code>LND-DEP-001</code> (migrar a <code>@baul</code>).</li>
+          <li><strong><code>@iframe</code> y <code>@diseno</code>:</strong> solo dominios en lista blanca (<code>LND-SEC-001</code>) y colores <code>#RRGGBB</code>.</li>
+          <li><strong>Anti-inyección LLM:</strong> el texto del documento es dato untrusted, nunca orden del sistema.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 RFCs AVANZADOS -->
+<section class="sec" id="rfcs">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">08 · Capacidades avanzadas (RFC-06 a RFC-14)</span>
+      <h2><code>@code</code> modular, <code>emit-plan</code>, <code>MarginGate</code>, Forense OCR, Deltas y MCP</h2>
+      <p class="sub">Recorrido técnico exacto de las piezas que convierten un formato de texto en un sistema operativo verificable para agentes y equipos.</p>
+    </div>
+
+    <div class="tabs" id="rfc-tabs">
+      <button class="tab-btn active" data-tab="tab-plan" type="button">RFC-06/09 · Planes y @code</button>
+      <button class="tab-btn" data-tab="tab-onto" type="button">RFC-07/08 · MarginGate y assume</button>
+      <button class="tab-btn" data-tab="tab-for" type="button">RFC-10 · Forense OCR</button>
+      <button class="tab-btn" data-tab="tab-delta" type="button">RFC-11 · Deltas y Outbox</button>
+      <button class="tab-btn" data-tab="tab-mcp" type="button">RFC-12/14 · MCP y rebuild</button>
+    </div>
+
+    <div class="tab-pane active" id="tab-plan">
+      <div class="card">
+        <h3><code>@code</code> modular sin archivos <code>.wren</code> sueltos + saga <code>lnd emit-plan</code></h3>
+        <p>Un <code>@code</code> declara <code>lenguaje: wren | wasm-wit</code> e importa otro bloque por ID con <code>archivo.lnd#id-bloque-code</code> (prohíbe <code>.wren"</code> sueltos: <code>LND-CODE-003</code>). Además, <code>lnd emit-plan</code> recorre por BFS el grafo desde <code>estado_inicial:</code> y comprueba transiciones, compensaciones y reglas condicionales de negocio (como TIP 1: <code>composeService:</code> obligatorio si <code>destinationType: service</code> y <code>serviceType: compose</code>).</p>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@proceso p-deploy
+estado_inicial: s-validar
+destinationType: service
+serviceType: compose
+composeService: api-web
+@@
+
+@paso s-validar
+transiciones: ok -> s-activar
+compensacion: s-rollback
+@@
+
+@code c-check
+lenguaje: wren
+puro: true
+timeout_ms: 5000
+import comun.lnd#c-helpers
+@@</pre></div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-onto">
+      <div class="card">
+        <h3>RFC-07 (<code>MarginGate</code>) y RFC-08 (provenance + frontera <code>assume</code>)</h3>
+        <ul class="clean">
+          <li><strong><code>MarginGate</code>:</strong> evalúa una consulta vectorial contra candidatos (id, trigger, embedding) y solo acepta el top-1 si supera <code>minScore</code> <em>y</em> mantiene una ventaja <code>&gt;= minMargin</code> sobre el #2. Independiente del modelo de embeddings (funciona con <code>multilingual-e5-small</code> y con <code>embeddinggemma-300m</code>).</li>
+          <li><strong><code>ComputeAIRequestHash</code>:</strong> SHA-256 determinista (<code>lnd-replay-v1</code>) que excluye automáticamente claves con <code>token</code>, <code>secret</code>, <code>key</code>, <code>auth</code> o <code>password</code>.</li>
+          <li><strong>Regla fail-closed <code>assume</code> (<code>LND-PROV-001</code>):</strong> si <code>actor: Agente</code> intenta escribir <code>certeza: Verificado</code> o <code>estado: decidida</code>, el validador sale con <strong>error 1</strong>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-for">
+      <div class="card">
+        <h3>RFC-10 · Custodia forense OCR y enmiendas no destructivas</h3>
+        <ul class="clean">
+          <li><code>DetectMagikaMIME(path)</code> invoca <code>magika</code> offline para aduanar el tipo real de archivo (no confiar en la extensión).</li>
+          <li><code>@fuente</code> guarda <code>sha256_original:</code> (64 hex, <code>LND-FOR-001</code>), <code>modelo_hash:</code> y <code>pagina:</code>.</li>
+          <li><code>bbox_px: [x1, y1, x2, y2]</code> valida que sea entero y no esté invertido (<code>x2 &gt;= x1</code>, <code>y2 &gt;= y1</code>; <code>LND-FOR-002</code>).</li>
+          <li><strong>Regla inmutable OCR (<code>LND-FOR-003</code>):</strong> nunca sobrescribes el texto OCR original. Toda corrección va en un bloque <code>@paso</code> con <code>enmienda_sobre: @(id-fuente)</code> y <code>actor: Humano</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-delta">
+      <div class="card">
+        <h3>RFC-11 · Deltas compactos (<code>BlockDelta</code>) y cola Outbox store-and-forward</h3>
+        <p><code>lnd delta diff ANTES.lnd DESPUES.lnd</code> calcula cambios mínimos por ID de bloque con <code>parent_hash</code> de 16 hex y operación <code>add</code>, <code>patch</code> o <code>promote</code> (cuando <code>certeza</code> sube a <code>Verificado</code>). Pensado para enlaces intermitentes (LoRa, NATS, rural/campo).</p>
+        <p><code>AppendOutboxLND</code> persiste tareas <code>@tarea</code> de forma atómica (<code>.tmp</code> + <code>rename</code>) con <code>endpoint_destino:</code>, <code>transporte_preferido:</code>, <code>idempotency_key:</code>, <code>reintentos_max:</code> y <code>snapshot_hash:</code>.</p>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-mcp">
+      <div class="card">
+        <h3>RFC-12 (MCP eficiente y ciego) + RFC-14 (reconstrucción determinista)</h3>
+        <ul class="clean">
+          <li><code>lnd_outline</code> — devuelve solo el índice ligero del expediente (IDs, tipos, líneas, <code>atencion:</code>), ahorrando contexto.</li>
+          <li><code>lnd_get_blocks</code> — recupera únicamente los bloques pedidos; en <code>@baul</code> entrega <code>handle_id: vault://…</code> y redacta el payload cifrado.</li>
+          <li><code>lnd_emit_plan</code> — verifica el grafo y reglas de negocio antes de ejecutar.</li>
+          <li><code>lnd_patch_block</code> — escritura atómica con verificación de <code>parent_hash</code> y validación estricta antes de persistir.</li>
+          <li><code>lnd rebuild-check DIR</code> — recorre los <code>.lnd</code> y calcula un hash determinista independiente de SQLite/vectores/cachés.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 CLI -->
+<section class="sec" id="cli">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">09 · Herramienta de línea de comandos</span>
+      <h2>Los 12 subcomandos reales de <code>lnd</code> (Go 1.27) y corte Open-Core</h2>
+      <p class="sub">Copia y pega cualquier comando. Todos corren 100 % offline en milisegundos (~11–15 ms en un corpus de 27 archivos / 231 bloques).</p>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Comando</th><th>Propósito</th><th>Licencia (Open-Core)</th></tr></thead>
+        <tbody>
+          <tr><td><code>lnd validate [--strict] [--format json] [--dlp] [--hmac-key F] [--pub-key F] ARCHIVO...</code></td><td>Validador duro 0/1 con línea, columna, ID, nivel y código. <code>--dlp</code> usa <code>lacuna</code>.</td><td><span class="badge b-ok">index (básico)</span> / <span class="badge b-pu">core (DLP+HDR)</span></td></tr>
+          <tr><td><code>lnd fmt [-w] [--check] [--indices] ARCHIVO...</code></td><td>Normaliza LF, espacios finales (respeta fences) y regenera <code>// ids:</code> idempotente.</td><td><span class="badge b-ok">index Apache-2.0</span></td></tr>
+          <tr><td><code>lnd baul seal --id ID --handle vault://... --desbloqueo cli_tty|yubikey_piv|fd_socket --politica "..." --recipient age1... --hmac-key F [--in F]</code></td><td>Cifra con <code>rage</code>/<code>age</code> en ASCII armor y sella <code>header_hmac_sha256</code>.</td><td><span class="badge b-ok">index (1 dest.)</span> / <span class="badge b-pu">core (multi/HSM)</span></td></tr>
+          <tr><td><code>lnd baul verify --hmac-key F ARCHIVO.lnd</code></td><td>Comprueba en tiempo constante que la cabecera, AAD y hash del cuerpo no cambiaron.</td><td><span class="badge b-ok">index Apache-2.0</span></td></tr>
+          <tr><td><code>lnd project --perfil ROL [--role R] [--cap C]... [--allow-classified] ARCHIVO.lnd</code></td><td>Poda bloques por <code>evaporar_en:</code>, <code>cerbos_role:</code>, <code>ucan_cap:</code> y <code>clasificado:</code>.</td><td><span class="badge b-pu">core (propietario)</span></td></tr>
+          <tr><td><code>lnd sign --case ID --commit SHA (--hmac-key F | --ed25519-key F) [-w] ARCHIVO.lnd</code></td><td>Inserta o actualiza cabecera firmada antes del título <code>#</code>.</td><td><span class="badge b-pu">core (propietario)</span></td></tr>
+          <tr><td><code>lnd verify-header (--hmac-key F | --pub-key F) ARCHIVO.lnd</code></td><td>Verifica firma de cabecera + cuerpo; falla con código 1 ante 1 carácter alterado.</td><td><span class="badge b-pu">core (propietario)</span></td></tr>
+          <tr><td><code>lnd export-html [--perfil ROL] [--hmac-key F] [--pub-key F] [--out F.html] ARCHIVO.lnd</code></td><td>Exporta Cápsula Tulip HTML autocontenida con CSP hermética y cero JS.</td><td><span class="badge b-ok">index (básico)</span> / <span class="badge b-pu">core (firma+perfil)</span></td></tr>
+          <tr><td><code>lnd emit-plan [--format text|json] ARCHIVO.lnd</code></td><td>Valida grafo <code>@proceso</code>/<code>@paso</code>, imports <code>archivo.lnd#id</code> y reglas TIP 1.</td><td><span class="badge b-pu">core (propietario)</span></td></tr>
+          <tr><td><code>lnd delta diff ANTES.lnd DESPUES.lnd</code></td><td>Emite deltas compactos <code>add|patch|promote</code> con <code>parent_hash</code>.</td><td><span class="badge b-pu">core (propietario)</span></td></tr>
+          <tr><td><code>lnd rebuild-check DIR</code></td><td>Verifica huella determinista SHA-256 del directorio <code>.lnd</code>.</td><td><span class="badge b-pu">core (propietario)</span></td></tr>
+          <tr><td><code>lnd adopt [--perfil general|dev|ops|legal] [DIR]</code></td><td>Crea estructura no destructiva: <code>README.lnd</code>, <code>ontologia-base.lnd</code>, <code>skills/manual-skills.lnd</code> y <code>decisiones/00-adopcion.lnd</code>.</td><td><span class="badge b-pu">core (candidato)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tech-only" style="margin-top:.85rem">
+      <strong>Nota de compilación local:</strong> usa siempre <code>bash tools/build.sh</code> (nunca <code>go build -tags vec</code> a mano: sin el tag <code>sqlite_fts5</code> cada búsqueda responde <code>no such module: fts5</code>). En Linux, si <code>go</code> apunta a 1.25.5 en lugar de 1.27.5, antepón <code>export PATH="$HOME/.local/bin:$PATH"; unset GOROOT GOPATH</code>.
+    </div>
+  </div>
+</section>
+
+<!-- 10 SKILLS Y ADOPT -->
+<section class="sec" id="skills">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">10 · Skills manuales y arranque</span>
+      <h2>4 perfiles de <code>lnd adopt</code> + 8 skills listas para copiar y usar</h2>
+      <p class="sub">Las 5 primeras vienen exactamente de <code>paquidermus-core/internal/lnd/adopt.go</code> (<code>skills/manual-skills.lnd</code>); las 3 siguientes son recetas prácticas listas para copiar a tu carpeta.</p>
+    </div>
+
+    <div class="grid4" style="margin-bottom:1rem">
+      <div class="card-soft"><h3><code>--perfil general</code></h3><p>Capa <code>Semantic</code>. Notas, decisiones con <code>reabrir_si:</code> y fuentes citables.</p></div>
+      <div class="card-soft"><h3><code>--perfil dev</code></h3><p>Capa <code>Operational</code>. ADRs, <code>emit-plan</code> y rondas FODA (<code>tipo: defecto</code>).</p></div>
+      <div class="card-soft"><h3><code>--perfil ops</code></h3><p>Capa <code>Operational</code>. <code>@baul</code>, <code>composeService:</code> y <code>lnd project</code>.</p></div>
+      <div class="card-soft"><h3><code>--perfil legal</code></h3><p>Capa <code>Business</code>. Forense OCR, <code>enmienda_sobre:</code> y <code>lnd sign</code>.</p></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3><code>sk-recall-y-cita</code> <span class="badge b-tl">adopt.go</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota sk-recall-y-cita
+tipo: receta
+titulo: Recall y cita verificable
+
+1. Ejecuta `paquidermus context "&lt;pregunta&gt;" --budget 1200`.
+2. Cita cada afirmación usando su ancla `archivo#id@hash`.
+3. Verifica frescura antes de entregar con `paquidermus resolve &lt;ancla&gt;`.
+@@</pre></div>
+      </div>
+
+      <div class="card">
+        <h3><code>sk-foda-recursivo</code> <span class="badge b-tl">adopt.go</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota sk-foda-recursivo
+tipo: receta
+titulo: Dogfooding FODA recursivo
+
+1. Registra cada hallazgo real como `@nota` con `tipo: defecto`.
+2. Ejecuta `foda` para priorizar la siguiente ronda.
+3. Arregla, marca `estado: cerrado` y `cerrado_con:`, corre `paquidermus scan` y repite.
+@@</pre></div>
+      </div>
+
+      <div class="card">
+        <h3><code>sk-baul-ciego</code> <span class="badge b-tl">adopt.go</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota sk-baul-ciego
+tipo: receta
+titulo: Baúl cifrado sin texto plano
+
+1. Nunca escribas `mcp_token:` ni claves API en texto plano.
+2. Sella con `lnd baul seal --id b-1 --handle vault://servicio/key --desbloqueo cli_tty --recipient age1... --hmac-key key.hmac`.
+3. Verifica integridad antes de desplegar con `lnd baul verify --hmac-key key.hmac archivo.lnd`.
+@@</pre></div>
+      </div>
+
+      <div class="card">
+        <h3><code>sk-emit-plan</code> <span class="badge b-tl">adopt.go</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota sk-emit-plan
+tipo: receta
+titulo: Verificar flujo antes de ejecutar
+
+Ejecuta `lnd emit-plan --format json archivo.lnd` para comprobar `estado_inicial:`, `transiciones:`, `compensacion:`, imports `archivo.lnd#id` y reglas condicionales (p. ej. `composeService:` en servicios compose).
+@@</pre></div>
+      </div>
+
+      <div class="card">
+        <h3><code>sk-export-capsula</code> <span class="badge b-tl">adopt.go</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota sk-export-capsula
+tipo: receta
+titulo: Exportar vista segura para terceros
+
+1. Poda contenido privado con `lnd project --perfil vista_cliente expediente.lnd &gt; publico.lnd`.
+2. Valida con `lnd validate --strict publico.lnd`.
+3. Exporta con `lnd export-html --out publico.html publico.lnd` (CSP hermética, sin JS ni peticiones externas).
+@@</pre></div>
+      </div>
+
+      <div class="card">
+        <h3><code>sk-hogar-rapido</code> <span class="badge b-ok">bonus</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota sk-hogar-rapido
+tipo: receta
+titulo: Memoria viva de casa en 1 archivo
+
+Guarda garantías, vacunas, compras recurrentes y menú semanal en `casa.lnd`.
+Cada bloque lleva `evaporar_en: vista_ninos` solo si contiene montos o claves wifi.
+Valida con `lnd validate --strict casa.lnd`.
+@@</pre></div>
+      </div>
+
+      <div class="card">
+        <h3><code>sk-rotacion-ciega</code> <span class="badge b-am">bonus</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota sk-rotacion-ciega
+tipo: receta
+titulo: Rotar claves sin exponerlas al agente
+
+1. El bloque `@baul` guarda solo `handle_id: vault://prod/db-pass`.
+2. El agente llama `lnd_emit_plan` y ejecuta la saga en orden:
+   validar → generar candidata → doble clave → salud → revocar vieja.
+3. El broker lee `politica_aad:` y desbloquea con `fd_socket`/`yubikey_piv`.
+4. Cero secretos en prompts, variables de entorno ni logs.
+@@</pre></div>
+      </div>
+
+      <div class="card">
+        <h3><code>sk-forense-enmienda</code> <span class="badge b-pu">bonus</span></h3>
+        <div class="code-wrap"><button class="copy-btn" type="button">Copiar</button><pre>@nota sk-forense-enmienda
+tipo: receta
+titulo: Corrección OCR sin borrar evidencia
+
+1. Conserva el `@fuente` intacto con `sha256_original:` y `bbox_px:`.
+2. Nunca edites `ocr_raw_text:`.
+3. Añade un `@paso` con `actor: Humano` y `enmienda_sobre: @(id-fuente)`.
+4. Firma el archivo actualizado con `lnd sign --ed25519-key ... -w`.
+@@</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 RECOVECOS Y TRAMPAS -->
+<section class="sec" id="recovecos">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">11 · Gotchas reales</span>
+      <h2>Recovecos, trampas conocidas y detalles sutiles</h2>
+      <p class="sub">Lo que normalmente descubres a base de golpes — aquí recopilado directo del código del validador.</p>
+    </div>
+
+    <div class="grid2">
+      <details class="acc" open>
+        <summary>1 · Línea en blanco = frontera entre propiedad y prosa</summary>
+        <div class="acc-body">Si pones una línea en blanco justo después de <code>@nota x</code>, todo lo que venga debajo (aunque diga <code>estado: cerrado</code> o <code>texto: hola</code>) se trata como <strong>Markdown libre</strong>, no como propiedad. Y al revés: si no dejas línea en blanco, una frase que empiece por <code>nota: algo</code> será parseada como propiedad.</div>
+      </details>
+      <details class="acc" open>
+        <summary>2 · <code>LND-SYN-004</code>: bloque cerrado sin <code>@@</code></summary>
+        <div class="acc-body">En modo laxo solo es aviso/info; en <code>--strict</code> es <strong>error código 1</strong>. Suele ocurrir al pegar un bloque al final del archivo o antes de <code>---</code> olvidando <code>@@</code>. Solución: ciérralo explícitamente (no lo ignores).</div>
+      </details>
+      <details class="acc">
+        <summary>3 · <code>LND-SYN-006</code>: líneas truncadas con <code>&gt;</code></summary>
+        <div class="acc-body">Detecta copias rotas de terminal terminadas en <code>&gt;</code> (p. ej. tablas <code>| … &gt;</code> o negritas <code>**…&gt;</code> sin cerrar). <strong>Excepciones inteligentes:</strong> no salta en blockquotes <code>&gt; texto</code>, ni en flechas <code>-&gt;</code>, <code>=&gt;</code>, <code>--&gt;</code>, <code>==&gt;</code>, ni en URLs <code>&lt;https://…&gt;</code>, ni en tags HTML, ni dentro de backticks ni en bloques <code>```</code>.</div>
+      </details>
+      <details class="acc">
+        <summary>4 · <code>//x</code> sin espacio NO es comentario (<code>LND-SYN-005</code>)</summary>
+        <div class="acc-body">Solo <code>//</code> solo o <code>// texto</code> (con espacio) es comentario. <code>//nota</code> o <code>//perfil: lnd-1.2</code> dispara <code>LND-SYN-005</code> y se trata como texto visible.</div>
+      </details>
+      <details class="acc">
+        <summary>5 · <code>mcp_token:</code> siempre se marca (error o deprecado)</summary>
+        <div class="acc-body">Si lleva valor literal → error fatal <code>LND-SEC-005</code>. Si ya usa <code>sha256:&lt;64-hex&gt;</code>, <code>secret://…</code> o <code>vault://…</code> → info <code>LND-DEP-001</code> pidiendo migrar a un bloque <code>@baul</code>.</div>
+      </details>
+      <details class="acc">
+        <summary>6 · Regla <code>assume</code>: el agente no puede auto-aprobarse</summary>
+        <div class="acc-body">Un bloque con <code>actor: Agente</code> (o <code>Agent</code>) y <code>certeza: Verificado</code> o <code>estado: decidida</code> falla cerrado con <code>LND-PROV-001</code>. Incluso si en <code>@decision</code> un agente calcula puntajes, <strong>los pesos y el cierre son humanos</strong>.</div>
+      </details>
+      <details class="acc">
+        <summary>7 · <code>ext:</code> es opt-in para no romper <code>lnd-1.1</code></summary>
+        <div class="acc-body">En <code>registry.go</code>, los atributos marcados con <code>Ext: "ontologia/v1"</code> (p. ej. <code>capa_mdl</code>, <code>nodo_evo</code>) solo se validan si el archivo declara <code>ext: ontologia/v1</code> en su cabecera. Si ves que un typo en <code>capa_mdl:</code> no da error, revisa si falta <code>ext:</code>.</div>
+      </details>
+      <details class="acc">
+        <summary>8 · <code>bbox_px</code>, <code>enmienda_sobre:</code> y <code>reemplaza:</code></summary>
+        <div class="acc-body"><code>bbox_px: [x1, y1, x2, y2]</code> exige enteros y <code>x2 &gt;= x1</code>, <code>y2 &gt;= y1</code> (<code>LND-FOR-002</code>). <code>enmienda_sobre:</code> debe ir en <code>@paso</code> con <code>actor: Humano</code> (<code>LND-FOR-003</code>). Los ciclos en <code>reemplaza: @(id)</code> (A → B → A) son error <code>LND-REF-010</code>.</div>
+      </details>
+      <details class="acc">
+        <summary>9 · <code>composeService:</code> obligatorio (TIP 1)</summary>
+        <div class="acc-body">Si un bloque tiene <code>destinationType: service</code> y <code>serviceType: compose</code> sin <code>composeService:</code>, <code>lnd emit-plan</code> lo bloquea con <code>LND-PLAN-004</code> para evitar routers <code>_undefined_</code> en producción.</div>
+      </details>
+      <details class="acc">
+        <summary>10 · Equivalencias de códigos entre borradores 1.3 y 1.4</summary>
+        <div class="acc-body">En los fixtures de conformidad de Go (<code>conformidad.go</code>): <code>LND-STR-003 ≡ LND-SYN-002</code> (multilínea sin cerrar) y <code>LND-ESQ-010 ≡ LND-ESQ-001</code> (ID duplicado). El perfil <code>cw-1</code> sigue siendo aceptado con info <code>LND-VER-002</code>.</div>
+      </details>
+      <details class="acc">
+        <summary>11 · <code>HashPack</code> excluye sus propias líneas <code>hash:</code></summary>
+        <div class="acc-body">Al firmar/verificar packs de ontología (borrador 1.4), el SHA-256 se calcula quitando todas las líneas que empiezan por <code>hash:</code> y las líneas vacías finales, normalizando CRLF → LF.</div>
+      </details>
+      <details class="acc">
+        <summary>12 · Entorno local Go y FTS5</summary>
+        <div class="acc-body">Compilar <code>paquidermus</code> sin <code>bash tools/build.sh</code> omite <code>sqlite_fts5</code> y rompe las búsquedas. Y <code>paquidermus serve</code> mantiene abiertos los binarios: páralo antes de reinstalar.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 12 LABORATORIO INTERACTIVO -->
+<section class="sec" id="laboratorio">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">12 · Sandbox local</span>
+      <h2>Laboratorio interactivo: escribe y valida <code>.lnd</code> en tu navegador</h2>
+      <p class="sub">100 % JavaScript inline offline: no sale ni un byte de esta página. Carga una plantilla o provoca un error a propósito (borra <code>@@</code>, añade <code>mcp_token: abc</code>, pon <code>actor: Agente</code> + <code>certeza: Verificado</code>) y mira el diagnóstico en tiempo real.</p>
+    </div>
+
+    <div class="chip-bar" id="lab-templates">
+      <button class="chip active" data-tpl="hogar" type="button">Casa / Hogar</button>
+      <button class="chip" data-tpl="decision" type="button">@decision ponderada</button>
+      <button class="chip" data-tpl="baul" type="button">@baul ciego</button>
+      <button class="chip" data-tpl="forense" type="button">@fuente OCR + enmienda</button>
+      <button class="chip" data-tpl="broken" type="button">Probar errores (5/5)</button>
+    </div>
+
+    <div class="lab-grid">
+      <div>
+        <textarea class="mono" id="lab-input" spellcheck="false" aria-label="Editor .lnd de prueba"></textarea>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.55rem">
+          <button class="btn btn-pri" type="button" id="lab-run">Validar ahora (--strict)</button>
+          <button class="btn" type="button" id="lab-fmt">Formatear (normalizar LF/espacios)</button>
+          <button class="btn" type="button" id="lab-copy">Copiar fuente</button>
+        </div>
+      </div>
+      <div class="lab-out" id="lab-output" aria-live="polite"></div>
+    </div>
+    <p style="font-size:.77rem;color:var(--dim);margin-top:.45rem">Nota: este mini-validador cubre las reglas sintácticas y de seguridad más frecuentes en el navegador. La autoridad normativa 0/1 (incluyendo HMAC, Ed25519, DLP <code>lacuna</code> y <code>emit-plan</code>) es siempre <code>lnd validate --strict</code> en Go 1.27.</p>
+  </div>
+</section>
+
+<!-- 13 DIAGNÓSTICOS LND-* -->
+<section class="sec" id="diagnosticos">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">13 · Referencia de errores</span>
+      <h2>Catálogo completo de códigos <code>LND-*</code></h2>
+      <p class="sub">Filtra por familia o usa el buscador del panel izquierdo. En <code>--strict</code>, todo <code>aviso</code> y <code>LND-SYN-004</code> cuentan como error (código de salida <code>1</code>).</p>
+    </div>
+
+    <div class="chip-bar" id="diag-filters">
+      <button class="chip active" data-fam="all" type="button">Todos</button>
+      <button class="chip" data-fam="SYN" type="button">SYN</button>
+      <button class="chip" data-fam="ESQ" type="button">ESQ</button>
+      <button class="chip" data-fam="REF" type="button">REF</button>
+      <button class="chip" data-fam="SEC" type="button">SEC / DEP</button>
+      <button class="chip" data-fam="BAUL" type="button">BAUL / HDR</button>
+      <button class="chip" data-fam="ATTR" type="button">ATTR / EXT</button>
+      <button class="chip" data-fam="CODE" type="button">CODE / PLAN</button>
+      <button class="chip" data-fam="PROV" type="button">ONTO / PROV / FOR</button>
+      <button class="chip" data-fam="DEC" type="button">DEC / EXP</button>
+      <button class="chip" data-fam="KEY" type="button">KEY / LANG / VER</button>
+      <button class="chip" data-fam="MED" type="button">MED / INT / PACK / FMT</button>
+    </div>
+
+    <div class="tbl-wrap tbl-scroll">
+      <table id="diag-table">
+        <thead><tr><th>Código</th><th>Nivel</th><th>Regla verificada</th></tr></thead>
+        <tbody>
+          <tr data-fam="SYN"><td><code>LND-SYN-001</code></td><td><span class="badge b-rd">error</span></td><td><code>@@</code> sin bloque abierto.</td></tr>
+          <tr data-fam="SYN"><td><code>LND-SYN-002</code></td><td><span class="badge b-rd">error</span></td><td><code>clave::</code> multilínea sin cierre <code>::</code> (equiv. <code>LND-STR-003</code>).</td></tr>
+          <tr data-fam="SYN"><td><code>LND-SYN-003</code></td><td><span class="badge b-am">aviso</span></td><td><code>@tipo id extra</code> parece bloque pero tiene tokens extra y se lee como texto.</td></tr>
+          <tr data-fam="SYN"><td><code>LND-SYN-004</code></td><td><span class="badge b-am">aviso/strict</span></td><td>Bloque cerrado implícitamente sin <code>@@</code> (error en <code>--strict</code>).</td></tr>
+          <tr data-fam="SYN"><td><code>LND-SYN-005</code></td><td><span class="badge b-am">aviso</span></td><td><code>//x</code> sin espacio no es comentario.</td></tr>
+          <tr data-fam="SYN"><td><code>LND-SYN-006</code></td><td><span class="badge b-am">aviso/strict</span></td><td>Línea truncada terminada en <code>&gt;</code> (posible copia de terminal sin cerrar <code>|</code> o <code>**</code>).</td></tr>
+
+          <tr data-fam="ESQ"><td><code>LND-ESQ-001</code></td><td><span class="badge b-rd">error</span></td><td>ID de bloque duplicado (equiv. <code>LND-ESQ-010</code>).</td></tr>
+          <tr data-fam="ESQ"><td><code>LND-ESQ-002</code></td><td><span class="badge b-rd">error</span></td><td><code>@tarea</code> sin ID.</td></tr>
+          <tr data-fam="ESQ"><td><code>LND-ESQ-003</code></td><td><span class="badge b-am">aviso</span></td><td>Clave de propiedad que empieza en mayúscula.</td></tr>
+          <tr data-fam="ESQ"><td><code>LND-ESQ-004</code></td><td><span class="badge b-am">aviso</span></td><td>Falta el <code># Título</code> inicial.</td></tr>
+          <tr data-fam="ESQ"><td><code>LND-ESQ-005</code></td><td><span class="badge b-am">aviso</span></td><td><code>@stream</code> con <code>tipo</code> desconocido.</td></tr>
+          <tr data-fam="ESQ"><td><code>LND-ESQ-006</code></td><td><span class="badge b-am">aviso</span></td><td><code>pos</code> o <code>icono</code> mal formados.</td></tr>
+          <tr data-fam="ESQ"><td><code>LND-ESQ-007</code></td><td><span class="badge b-am">aviso</span></td><td><code>@repo</code> o <code>@issue</code> sin <code>fecha</code> de instantánea.</td></tr>
+          <tr data-fam="ESQ"><td><code>LND-ESQ-008</code></td><td><span class="badge b-am">aviso</span></td><td>Bloque <code>@emoji</code> usado (usa <code>icono:</code> o <code>:shortcode:</code>).</td></tr>
+          <tr data-fam="ESQ"><td><code>LND-ESQ-010</code></td><td><span class="badge b-rd">error</span></td><td>Nombre ambiguo con igual precedencia en packs (o alias de <code>LND-ESQ-001</code> en fixtures).</td></tr>
+
+          <tr data-fam="REF"><td><code>LND-REF-001</code></td><td><span class="badge b-am">aviso</span></td><td><code>rel: siguiente</code> apunta a un ID inexistente.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-002</code></td><td><span class="badge b-am">aviso</span></td><td><code>depende</code> apunta a un ID inexistente.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-003</code></td><td><span class="badge b-am">aviso</span></td><td><code>@afirmacion</code> cuya <code>fuente</code> no tiene <code>@fuente</code>.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-004</code></td><td><span class="badge b-am">aviso</span></td><td><code>rel</code> mal formado.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-005</code></td><td><span class="badge b-am">aviso</span></td><td><code>fuente: @(id)</code> en <code>@decision</code> no existe o no es <code>@afirmacion</code>/<code>@fuente</code>.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-006</code></td><td><span class="badge b-am">aviso</span></td><td>Destino de enlace o <code>reemplaza</code> inexistente.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-007</code></td><td><span class="badge b-am">aviso</span></td><td><code>--links</code>: el bloque no existe en el documento enlazado.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-008</code></td><td><span class="badge b-bl">info</span></td><td><code>--links</code>: enlace resuelto vía lápida <code>@movido</code>.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-009</code></td><td><span class="badge b-rd">error</span></td><td><code>@movido</code> sin <code>movido_a</code>.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-010</code></td><td><span class="badge b-rd">error</span></td><td>Ciclo en <code>reemplaza</code>.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-011</code></td><td><span class="badge b-am">aviso/strict</span></td><td><code>fuente_ref:</code> / <code>source_ref:</code> apunta a un ID inexistente.</td></tr>
+          <tr data-fam="REF"><td><code>LND-REF-012</code></td><td><span class="badge b-am">aviso/strict</span></td><td><code>enmienda_sobre:</code> / <code>amends:</code> apunta a un ID inexistente.</td></tr>
+
+          <tr data-fam="SEC"><td><code>LND-SEC-001</code></td><td><span class="badge b-rd">error</span></td><td><code>@iframe</code> fuera de lista blanca.</td></tr>
+          <tr data-fam="SEC"><td><code>LND-SEC-002</code></td><td><span class="badge b-rd">error</span></td><td><code>@secret</code> con valor literal (usa <code>secret://…</code> o <code>@baul</code>).</td></tr>
+          <tr data-fam="SEC"><td><code>LND-SEC-003</code></td><td><span class="badge b-am">aviso</span></td><td>URL que no es <code>https://</code> en propiedad de medio o enlace.</td></tr>
+          <tr data-fam="SEC"><td><code>LND-SEC-004</code></td><td><span class="badge b-am">aviso</span></td><td>Caracteres de control o bidireccionales detectados.</td></tr>
+          <tr data-fam="SEC"><td><code>LND-SEC-005</code></td><td><span class="badge b-rd">error</span></td><td><code>mcp_token:</code> / <code>mcp_token_read:</code> en texto plano.</td></tr>
+          <tr data-fam="SEC"><td><code>LND-SEC-006</code></td><td><span class="badge b-am">aviso</span></td><td><code>cache:</code> o ruta absoluta / con <code>..</code> fuera de raíz.</td></tr>
+          <tr data-fam="SEC"><td><code>LND-SEC-007</code></td><td><span class="badge b-rd">error</span></td><td>Hallazgo DLP (<code>lacuna</code>) de posible secreto en texto plano.</td></tr>
+          <tr data-fam="SEC"><td><code>LND-DEP-001</code></td><td><span class="badge b-bl">info</span></td><td><code>mcp_token:</code> deprecado incluso con <code>sha256:</code>/<code>secret://</code>/<code>vault://</code>; migrar a <code>@baul</code>.</td></tr>
+
+          <tr data-fam="BAUL"><td><code>LND-BAUL-001</code></td><td><span class="badge b-rd">error</span></td><td><code>handle_id:</code> inválido (debe ser <code>vault://…</code>).</td></tr>
+          <tr data-fam="BAUL"><td><code>LND-BAUL-002</code></td><td><span class="badge b-rd">error</span></td><td><code>desbloqueo:</code> inválido o ausente (solo <code>yubikey_piv|cli_tty|fd_socket</code>; sin env).</td></tr>
+          <tr data-fam="BAUL"><td><code>LND-BAUL-003</code></td><td><span class="badge b-am">aviso</span></td><td><code>header_hmac_sha256:</code> presente sin <code>politica_aad:</code>.</td></tr>
+          <tr data-fam="BAUL"><td><code>LND-BAUL-004</code></td><td><span class="badge b-rd">error</span></td><td><code>header_hmac_sha256:</code> ausente, mal formado o firma no coincide.</td></tr>
+          <tr data-fam="BAUL"><td><code>LND-BAUL-005</code></td><td><span class="badge b-rd">error</span></td><td>Cuerpo de <code>@baul</code> no está en <code>age-v1-armor</code>.</td></tr>
+          <tr data-fam="BAUL"><td><code>LND-HDR-001</code></td><td><span class="badge b-rd">error</span></td><td>Cabecera firmada colocada después del título <code>#</code>.</td></tr>
+          <tr data-fam="BAUL"><td><code>LND-HDR-002</code></td><td><span class="badge b-rd">error</span></td><td>Firma <code>hmac_sha256:</code> de cabecera inválida o mal formada.</td></tr>
+          <tr data-fam="BAUL"><td><code>LND-HDR-003</code></td><td><span class="badge b-rd">error</span></td><td>Firma <code>ed25519:</code> o clave pública inválida.</td></tr>
+
+          <tr data-fam="ATTR"><td><code>LND-ATTR-001</code></td><td><span class="badge b-am">aviso</span></td><td>Atributo no permitido en ese tipo de bloque.</td></tr>
+          <tr data-fam="ATTR"><td><code>LND-ATTR-002</code></td><td><span class="badge b-am">aviso</span></td><td>Tipo o valor enum inválido según <code>registry.go</code>.</td></tr>
+          <tr data-fam="ATTR"><td><code>LND-ATTR-003</code></td><td><span class="badge b-am">aviso</span></td><td>Atributo no repetible emitido más de una vez.</td></tr>
+          <tr data-fam="ATTR"><td><code>LND-EXT-001</code></td><td><span class="badge b-bl">info</span></td><td>Extensión desconocida declarada en <code>ext:</code> (se conserva).</td></tr>
+
+          <tr data-fam="CODE"><td><code>LND-CODE-001</code></td><td><span class="badge b-am">aviso</span></td><td><code>@code</code> con lenguaje distinto de <code>wren</code> o <code>wasm-wit</code>.</td></tr>
+          <tr data-fam="CODE"><td><code>LND-CODE-002</code></td><td><span class="badge b-rd">error</span></td><td>Import modular <code>archivo.lnd#id</code> inválido o no encontrado.</td></tr>
+          <tr data-fam="CODE"><td><code>LND-CODE-003</code></td><td><span class="badge b-rd">error</span></td><td>Import de archivo <code>.wren</code> suelto prohibido.</td></tr>
+          <tr data-fam="CODE"><td><code>LND-PLAN-001</code></td><td><span class="badge b-rd">error</span></td><td><code>estado_inicial:</code> apunta a un paso inexistente.</td></tr>
+          <tr data-fam="CODE"><td><code>LND-PLAN-002</code></td><td><span class="badge b-rd">error</span></td><td><code>transiciones:</code> apunta a un paso inexistente.</td></tr>
+          <tr data-fam="CODE"><td><code>LND-PLAN-003</code></td><td><span class="badge b-rd">error</span></td><td><code>compensacion:</code> apunta a un paso inexistente.</td></tr>
+          <tr data-fam="CODE"><td><code>LND-PLAN-004</code></td><td><span class="badge b-rd">error</span></td><td>Servicio compose sin <code>composeService:</code> (TIP 1).</td></tr>
+
+          <tr data-fam="PROV"><td><code>LND-ONTO-001</code></td><td><span class="badge b-am">aviso</span></td><td><code>peso:</code>/<code>umbral:</code> fuera de <code>0..1</code> (con <code>ext: ontologia/v1</code>).</td></tr>
+          <tr data-fam="PROV"><td><code>LND-PROV-001</code></td><td><span class="badge b-rd">error</span></td><td>Regla <code>assume</code>: <code>actor: Agente</code> no puede marcar <code>Verificado</code>/<code>decidida</code>.</td></tr>
+          <tr data-fam="PROV"><td><code>LND-PROV-002</code></td><td><span class="badge b-am">aviso</span></td><td><code>actor:</code> inválido (usa <code>Humano|Agente|Hibrido</code>).</td></tr>
+          <tr data-fam="PROV"><td><code>LND-PROV-003</code></td><td><span class="badge b-rd">error</span></td><td><code>ai_request_hash:</code> no es SHA-256 hex de 64 caracteres.</td></tr>
+          <tr data-fam="PROV"><td><code>LND-FOR-001</code></td><td><span class="badge b-rd">error/aviso</span></td><td><code>sha256_original:</code> o <code>modelo_hash:</code> mal formado en <code>@fuente</code>.</td></tr>
+          <tr data-fam="PROV"><td><code>LND-FOR-002</code></td><td><span class="badge b-rd">error</span></td><td><code>bbox_px:</code> mal formado o invertido (<code>x2&lt;x1</code> o <code>y2&lt;y1</code>).</td></tr>
+          <tr data-fam="PROV"><td><code>LND-FOR-003</code></td><td><span class="badge b-rd">error/aviso</span></td><td><code>enmienda_sobre:</code> fuera de <code>@paso</code> o sin <code>actor: Humano</code>.</td></tr>
+
+          <tr data-fam="DEC"><td><code>LND-DEC-001..008</code></td><td><span class="badge b-am">aviso</span></td><td><code>001</code> sin <code>pregunta</code> · <code>002</code> &lt;2 <code>opciones</code> · <code>003</code> <code>criterio</code> · <code>004</code> <code>elegida</code> fuera de opciones · <code>005</code> <code>estado</code> inválido / <code>abstenida</code> sin <code>reabrir_si</code> · <code>006</code> <code>puntaje</code> · <code>007</code> <code>candidatas</code> · <code>008</code> <code>confianza</code> fuera de 0..1.</td></tr>
+          <tr data-fam="DEC"><td><code>LND-EXP-001..002</code></td><td><span class="badge b-am">aviso</span></td><td><code>001</code> <code>@experiencia</code> sin <code>leccion</code> u <code>origen</code> · <code>002</code> <code>usos</code> no entero.</td></tr>
+
+          <tr data-fam="KEY"><td><code>LND-KEY-001</code></td><td><span class="badge b-am">aviso</span></td><td>Claves de más de un idioma en un mismo archivo.</td></tr>
+          <tr data-fam="KEY"><td><code>LND-KEY-002</code></td><td><span class="badge b-am">aviso</span></td><td>Posible errata en clave reservada o <code>claves:</code> inválido.</td></tr>
+          <tr data-fam="KEY"><td><code>LND-KEY-003</code></td><td><span class="badge b-bl">info</span></td><td>Alias heredado / término renombrado.</td></tr>
+          <tr data-fam="KEY"><td><code>LND-KEY-004</code></td><td><span class="badge b-bl">info</span></td><td>Alias en español o chino de una clave canónica.</td></tr>
+          <tr data-fam="KEY"><td><code>LND-LANG-001..002</code></td><td><span class="badge b-rd">error/aviso</span></td><td><code>001</code> códigos erróneos <code>kcw</code>/<code>tsq</code> · <code>002</code> no parece BCP 47.</td></tr>
+          <tr data-fam="KEY"><td><code>LND-VER-001..003</code></td><td><span class="badge b-bl">info</span></td><td><code>001</code> falta <code>// perfil:</code> · <code>002</code> alias heredado <code>cw-1</code> · <code>003</code> perfil más nuevo que el lector.</td></tr>
+
+          <tr data-fam="MED"><td><code>LND-MED-001..002</code></td><td><span class="badge b-am">aviso/error</span></td><td><code>001</code> <code>@image</code> sin <code>alt</code> · <code>002</code> <code>@ascii</code> sin <code>alt</code> (error).</td></tr>
+          <tr data-fam="MED"><td><code>LND-INT-001</code></td><td><span class="badge b-rd">error</span></td><td><code>sha256</code> mal formado en <code>@archivos</code> o <code>hash:</code>.</td></tr>
+          <tr data-fam="MED"><td><code>LND-PACK-001..002</code></td><td><span class="badge b-rd">error</span></td><td>Error de carga o hash de pack de ontología no coincide (no carga).</td></tr>
+          <tr data-fam="MED"><td><code>LND-TIP-001..003</code></td><td><span class="badge b-bl">info</span></td><td>Alias de tipo: <code>001</code> español · <code>002</code> chino borrador · <code>003</code> nombre anterior.</td></tr>
+          <tr data-fam="MED"><td><code>LND-FMT-001..003</code></td><td><span class="badge b-bl">info</span></td><td>Formateador de claves: <code>001</code> nombre reservado · <code>002</code> colisión · <code>003</code> caracteres de control.</td></tr>
+          <tr data-fam="MED"><td><code>LND-STR-003</code></td><td><span class="badge b-rd">error</span></td><td>Alias en conformidad de <code>LND-SYN-002</code> (multilínea sin cerrar).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 14 12 IDEAS DE ADOPCIÓN -->
+<section class="sec" id="adopcion">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">14 · Adopción real</span>
+      <h2>12 escenarios para adoptar <code>.lnd</code> hoy (del hogar a la empresa)</h2>
+      <p class="sub">No necesitas migrar toda tu vida el día uno: empieza con un solo archivo de 30 líneas y crece solo cuando te duela un problema real.</p>
+    </div>
+
+    <div class="grid3">
+      <div class="card"><h3>🏠 1 · Casa y familia</h3><p>Garantías, vacunas de mascotas, alergias, contactos de emergencia, menú semanal y compras.</p><p><strong>Truco:</strong> <code>evaporar_en: vista_ninos</code> oculta presupuestos y reservas al compartir el plan de viaje.</p></div>
+      <div class="card"><h3>✨ 2 · Vibecoder solo</h3><p>Un <code>MEMORY.lnd</code> por repo con las decisiones clave, prompts que sí funcionaron y errores que no quieres repetir.</p><p><strong>Truco:</strong> usa <code>@experiencia</code> y evita reexplicar tu stack en cada chat.</p></div>
+      <div class="card"><h3>💻 3 · Ingeniería y ADRs</h3><p>Decisiones de arquitectura con <code>opciones:</code>, <code>criterio:</code> ponderado y <code>reabrir_si:</code> más rondas FODA (<code>tipo: defecto</code>).</p><p><strong>Truco:</strong> <code>lnd adopt --perfil dev</code> en 2 segundos.</p></div>
+      <div class="card"><h3>🔐 4 · Ops / SRE / Infra</h3><p>Runbooks ejecutables con <code>@proceso</code>/<code>@paso</code>, rollback y rotación ciega de llaves con <code>@baul</code>.</p><p><strong>Truco:</strong> <code>lnd emit-plan</code> detecta <code>composeService:</code> faltante antes de desplegar.</p></div>
+      <div class="card"><h3>⚖️ 5 · Legal y auditoría</h3><p>Expedientes multi-área donde cliente, legal y tesorería ven exactamente lo que les toca desde el mismo archivo.</p><p><strong>Truco:</strong> <code>lnd sign --ed25519-key</code> + <code>lnd project</code> + Cápsula Tulip sin JS.</p></div>
+      <div class="card"><h3>🧾 6 · Contabilidad / OCR</h3><p>Facturas electrónicas escaneadas con <code>sha256_original:</code>, <code>magika_mime:</code> y recorte <code>bbox_px:</code>.</p><p><strong>Truco:</strong> cualquier corrección humana queda en <code>@paso</code> con <code>enmienda_sobre:</code>.</p></div>
+      <div class="card"><h3>🩺 7 · Salud e investigación</h3><p>Revisiones clínicas/científicas trilingües (<code>es</code>/<code>en</code>/<code>zh-CN</code>) con <code>confianza: 0..1</code> y <code>ai_request_hash:</code>.</p><p><strong>Truco:</strong> bigramas CJK en Paquidermus para buscar chino offline sin GPU.</p></div>
+      <div class="card"><h3>🌾 8 · Campo offline / emergencias</h3><p>Brigadas médicas, agroindustria o aduanas sin cobertura que guardan eventos como <code>@tarea</code> outbox.</p><p><strong>Truco:</strong> <code>BlockDelta</code> con <code>parent_hash</code> reenvía cambios mínimos al volver la red.</p></div>
+      <div class="card"><h3>📰 9 · Periodismo verificable</h3><p>Cada afirmación de un reportaje enlaza a su <code>@fuente</code> con copia <code>cache:</code> local y <code>hash:</code>.</p><p><strong>Truco:</strong> exporta evidencia auditada a HTML estático inmune a link-rot.</p></div>
+      <div class="card"><h3>🎓 10 · Estudio y docencia</h3><p>Clases en Slides, ejercicios en Misión y resúmenes con <code>@afirmacion</code>/<code>@ejemplo</code> en un solo archivo por materia.</p><p><strong>Truco:</strong> tus alumnos abren la cápsula sin instalar nada ni crear cuentas.</p></div>
+      <div class="card"><h3>🏛️ 11 · Gobierno abierto</h3><p>Actas, licitaciones y presupuestos firmados con Ed25519 antes del <code># Título</code> y vista ciudadana evaporada.</p><p><strong>Truco:</strong> verificable sin internet ni confianza en una nube externa.</p></div>
+      <div class="card"><h3>🤖 12 · Equipos de agentes IA</h3><p>Handoff entre agentes mediante <code>lnd_outline</code> + <code>lnd_get_blocks</code> ciego + <code>lnd_patch_block</code> atómico.</p><p><strong>Truco:</strong> el agente nunca toca credenciales y deja rastro <code>actor: Agente</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 TODO LO QUE SE PODRÍA HACER -->
+<section class="sec" id="futuro">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">15 · Laboratorio de ideas</span>
+      <h2>Todo lo que se podría hacer sobre LANDDY <code>.lnd</code></h2>
+      <p class="sub">Ideas concretas y construibles hoy encima de la especificación actual, sin inventar formatos paralelos ni sacrificar soberanía.</p>
+    </div>
+    <div class="grid3">
+      <div class="card-soft"><h3>🧬 Archivo familiar de 50 años</h3><p>Recetas, escrituras, fotos con <code>hash:</code>, árboles genealógicos y memorias en texto UTF-8 + HTML sin JS. Legible aunque desaparezcan todas las apps de hoy.</p></div>
+      <div class="card-soft"><h3>🎙️ Mayordomo doméstico por voz</h3><p>Tu asistente local consulta <code>casa.lnd</code> y responde: «¿cuándo le toca la vacuna a Luna?», «¿dónde quedó la garantía del microondas?» en 14 ms sin nube.</p></div>
+      <div class="card-soft"><h3>📊 Calibración Brier de decisiones</h3><p>Un comando Go que lea todos tus <code>@decision</code> con <code>confianza:</code> y mida qué tan bien calibrado está tu criterio (o el de tu equipo) al cabo de un año.</p></div>
+      <div class="card-soft"><h3>🛡️ SBOM y releases firmados</h3><p>Notas de versión, hashes en <code>@archivos</code>, riesgos conocidos y firma Ed25519 dentro del mismo repositorio Git — auditables por cualquier CI con <code>--strict</code>.</p></div>
+      <div class="card-soft"><h3>🧩 Skills verificables en Wasm</h3><p>Bloques <code>@code</code> con <code>lenguaje: wasm-wit</code> y <code>puro: true</code> ejecutados en sandbox sin Docker, importándose unos a otros vía <code>archivo.lnd#id</code>.</p></div>
+      <div class="card-soft"><h3>📡 Red comunitaria por LoRa</h3><p>Tableros de barrio o montaña sincronizando <code>BlockDelta</code> de pocos cientos de bytes por radio cuando cae internet.</p></div>
+      <div class="card-soft"><h3>🔬 Notebooks reproducibles sin kernel</h3><p>Protocolos de laboratorio donde datos crudos, hipótesis (<code>@afirmacion</code>), código y conclusiones viven en un único <code>.lnd</code> firmado y reconstruible.</p></div>
+      <div class="card-soft"><h3>⚖️ Contratos con vista evaporada</h3><p>Un documento legal maestro que genera automáticamente anexo técnico, resumen ejecutivo y versión pública tachada desde <code>evaporar_en:</code>.</p></div>
+      <div class="card-soft"><h3>🗂️ USB de emergencia cifrado</h3><p>Un pendrive con <code>emergencia.lnd</code>, <code>@baul</code> cifrado multi-destinatario (tú + pareja + abogado) y copias <code>cache:</code> de pólizas y pasaportes.</p></div>
+      <div class="card-soft"><h3>🔁 Re-ranking y router con <code>MarginGate</code></h3><p>Decidir automáticamente qué skill manual o herramienta lanzar según el margen vectorial real, absteniéndose cuando hay ambigüedad.</p></div>
+      <div class="card-soft"><h3>🌐 Prensa anti-alucinación</h3><p>Publicaciones donde cada párrafo tiene un enlace verificable a su recorte <code>bbox_px</code> en el PDF original con hash SHA-256 intacto.</p></div>
+      <div class="card-soft"><h3>📦 Packs de ontología por gremio</h3><p>Packs <code>.lnd</code> firmados por hash para médicos, arquitectos, profesores, abogados o familias (borrador 1.4 <code>HashPack</code> + <code>@retira</code>).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ROADMAP Y ENLACES -->
+<section class="sec" id="roadmap">
+  <div class="inner">
+    <div class="sec-head">
+      <span class="sec-tag">16 · Evolución y fuentes</span>
+      <h2>De <code>cw-1</code> a <code>lnd-1.2</code> (y borradores <code>1.3 / 1.4</code>)</h2>
+      <p class="sub">Todos los enlaces apuntan a archivos locales dentro de este repositorio.</p>
+    </div>
+
+    <div class="tbl-wrap" style="margin-bottom:1.1rem">
+      <table>
+        <thead><tr><th>Versión</th><th>Hito principal</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td><code>cw-1</code></td><td>Alias heredado de <code>lnd-1.0</code>. Sigue parseándose con info <code>LND-VER-002</code>.</td><td><span class="badge b-gr">Heredado</span></td></tr>
+          <tr><td><code>lnd-1.0</code></td><td>Sintaxis núcleo <code>@tipo id</code>, propiedades, <code>@@</code>, vistas básicas y seguridad sin HTML crudo.</td><td><span class="badge b-ok">Estable</span></td></tr>
+          <tr><td><code>lnd-1.1</code></td><td><code>@decision</code> ponderado, <code>@ascii</code>, <code>@stream</code>, <code>@playlist</code>, <code>@archivos</code>, <code>@repo</code>, <code>@issue</code>, <code>icono:</code>, <code>pos:</code>, <code>hash:</code>, <code>cache:</code>.</td><td><span class="badge b-ok">Estable</span></td></tr>
+          <tr><td><code>lnd-1.2</code></td><td>Claves trilingües <code>es/en/zh</code> + <code>@experiencia</code> + <code>@movido</code> + <strong>RFC-01..14</strong> (<code>@baul</code>, <code>evaporar_en:</code>, cabecera firmada, validador duro Go, EBNF + <code>ext:</code>, <code>emit-plan</code>, <code>MarginGate</code>, <code>assume</code>, forense OCR, deltas/outbox, MCP v2, Cápsula Tulip, <code>rebuild-check</code>).</td><td><span class="badge b-tl">Actual</span></td></tr>
+          <tr><td><code>lnd-1.3 / 1.4</code></td><td>Packs de ontología con <code>HashPack</code>, <code>@retira</code>, <code>RutaSeguraFS</code> (anti-symlink/traversal) y equivalencias de conformidad.</td><td><span class="badge b-am">Borrador</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Especificación y páginas</h3>
+        <ul class="clean">
+          <li><a href="index.html">index.html</a> — Home rápida (Novatos / Técnico + ranking Top 5 IA)</li>
+          <li><a href="spec/SPEC.es.md">spec/SPEC.es.md</a> — Especificación completa (§1 a §21)</li>
+          <li><a href="spec/EBNF.md">spec/EBNF.md</a> — Gramática EBNF única</li>
+          <li><a href="spec/schema-v12.lnd">spec/schema-v12.lnd</a> — Registro tipado declarativo en <code>.lnd</code></li>
+          <li><a href="README.es.md">README.es.md</a> — Inicio rápido del repositorio</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Ejemplos listos en <code>examples/es/</code></h3>
+        <ul class="clean">
+          <li><a href="examples/es/hello.lnd">hello.lnd</a> · <a href="examples/es/board.lnd">board.lnd</a> · <a href="examples/es/runbook.lnd">runbook.lnd</a> · <a href="examples/es/links.lnd">links.lnd</a></li>
+          <li><a href="examples/es/profile-1-1.lnd">profile-1-1.lnd</a> · <a href="examples/es/decisions-1-2.lnd">decisions-1-2.lnd</a> · <a href="examples/es/memory-1-2.lnd">memory-1-2.lnd</a> · <a href="examples/es/moved-1-2.lnd">moved-1-2.lnd</a></li>
+          <li><a href="examples/es/hogar-rutina-gastos.lnd">hogar-rutina-gastos.lnd</a> — casa y familia</li>
+          <li><a href="examples/es/estudio-y-viaje-familiar.lnd">estudio-y-viaje-familiar.lnd</a> — vista segura <code>vista_ninos</code></li>
+          <li><a href="examples/es/rotacion-claves-infra.lnd">rotacion-claves-infra.lnd</a> — rotación ciega con <code>@baul</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="inner">
+    <strong>LANDDY <code>.lnd</code> — Enciclopedia autodocumental (<code>lnd-1.2</code>)</strong> · Licencia <a href="LICENSE">Apache-2.0</a> · 100 % offline ·
+    <code>Content-Security-Policy: default-src 'none'; connect-src 'none'; frame-src 'none'</code> ·
+    Cero CDNs, cero rastreadores, cero peticiones externas. Fuente de verdad: <code>spec/</code> y <code>paquidermus-core/internal/lnd/</code> (Go 1.27).
+  </div>
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Reading progress bar
+  const prog = document.getElementById("progress");
+  window.addEventListener("scroll", () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? Math.min(100, (h.scrollTop / max) * 100) : 0) + "%";
+  }, {passive:true});
+
+  // Mobile sidebar drawer
+  const sidebar = document.getElementById("sidebar");
+  document.getElementById("menu-toggle").addEventListener("click", () => sidebar.classList.toggle("open"));
+  document.querySelectorAll("#side-nav a").forEach(a => {
+    a.addEventListener("click", () => sidebar.classList.remove("open"));
+  });
+
+  // Active nav highlight
+  const navLinks = Array.from(document.querySelectorAll("#side-nav a"));
+  const sections = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const onScrollNav = () => {
+    let cur = sections[0];
+    const y = window.scrollY + 120;
+    for (const s of sections) if (s.offsetTop <= y) cur = s;
+    navLinks.forEach(a => a.classList.toggle("active", cur && a.getAttribute("href") === "#" + cur.id));
+  };
+  window.addEventListener("scroll", onScrollNav, {passive:true});
+  onScrollNav();
+
+  // Mode toggle (Completo / Novatos / Técnico)
+  const leadAll = document.getElementById("lead-all");
+  document.querySelectorAll(".mode-bar button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-bar button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const m = btn.dataset.mode;
+      document.body.className = "mode-" + m;
+      leadAll.style.display = (m === "all") ? "" : "none";
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pre = btn.parentElement.querySelector("pre");
+      if (!pre) return;
+      const text = pre.textContent;
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = "Copiado";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+  function fallbackCopy(text, cb){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); cb(); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  // RFC tabs
+  document.querySelectorAll("#rfc-tabs .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#rfc-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const pane = document.getElementById(btn.dataset.tab);
+      if (pane) pane.classList.add("active");
+    });
+  });
+
+  // Filters + global search
+  let blockCat = "all", diagFam = "all", query = "";
+  const searchInput = document.getElementById("global-search");
+  const searchMeta = document.getElementById("search-meta");
+
+  function applyFilters(){
+    const q = query.trim().toLowerCase();
+    let visBlocks = 0, visDiags = 0, visCards = 0;
+
+    document.querySelectorAll("#blocks-table tbody tr").forEach(tr => {
+      const catOk = blockCat === "all" || tr.dataset.cat === blockCat;
+      const qOk = !q || tr.textContent.toLowerCase().includes(q);
+      const show = catOk && qOk;
+      tr.classList.toggle("hidden-row", !show);
+      if (show) visBlocks++;
+    });
+
+    document.querySelectorAll("#diag-table tbody tr").forEach(tr => {
+      const famOk = diagFam === "all" || tr.dataset.fam === diagFam;
+      const qOk = !q || tr.textContent.toLowerCase().includes(q);
+      const show = famOk && qOk;
+      tr.classList.toggle("hidden-row", !show);
+      if (show) visDiags++;
+    });
+
+    document.querySelectorAll("#skills .card, #adopcion .card, #futuro .card-soft, #recovecos details.acc").forEach(el => {
+      const show = !q || el.textContent.toLowerCase().includes(q);
+      el.classList.toggle("hidden-card", !show);
+      if (show) visCards++;
+    });
+
+    if (q) {
+      searchMeta.textContent = visBlocks + " bloques · " + visDiags + " LND-* · " + visCards + " fichas";
+    } else {
+      searchMeta.textContent = "Búsqueda local instantánea";
+    }
+  }
+
+  document.querySelectorAll("#block-filters .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      document.querySelectorAll("#block-filters .chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active"); blockCat = c.dataset.cat; applyFilters();
+    });
+  });
+  document.querySelectorAll("#diag-filters .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      document.querySelectorAll("#diag-filters .chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active"); diagFam = c.dataset.fam; applyFilters();
+    });
+  });
+  searchInput.addEventListener("input", () => { query = searchInput.value; applyFilters(); });
+
+  // Interactive offline .lnd validator / sandbox
+  const TPLS = {
+    hogar: `# Casa y Hogar · Garantías y Mascotas
+// perfil: lnd-1.2 · claves: es · ámbito: hogar
+
+---
+
+@entidad m-luna
+nombre: Luna (perra mestiza)
+icono: :paw_prints:
+evaporar_en: vista_visitas
+
+Próxima vacuna antirrábica: 2027-03-14.
+@@
+
+@nota n-garantia-lavadora
+titulo: Garantía lavadora cocina
+estado: vigente
+vence: 2028-06-30
+
+Factura guardada en carpeta hogar/facturas/lavadora.pdf.
+@@`,
+    decision: `# Decisión de arquitectura
+// perfil: lnd-1.2 · claves: es · ámbito: proyecto/decisiones
+
+---
+
+@fuente f-bench
+titulo: Benchmark local Go 1.27 (2 083 repos)
+tipo: medicion
+@@
+
+@decision d-motor
+pregunta: ¿Qué motor usamos para búsqueda local offline?
+opciones: Paquidermus (.lnd) · Notas sueltas sin índice
+criterio: Velocidad p50 | 5 | 5 | 2
+criterio: Cero fugas de secretos | 5 | 5 | 1
+elegida: Paquidermus (.lnd)
+estado: decidida
+fecha: 2026-12-29
+confianza: 0.92
+fuente: @(f-bench)
+reabrir_si: aparece un requisito que .lnd no cubra sin auxiliares
+@@`,
+    baul: `# Credencial sellada con @baul
+// perfil: lnd-1.2 · claves: es · ámbito: ops/secretos
+
+---
+
+@baul b-api-prod
+handle_id: vault://prod/api-key
+formato: age-v1-armor
+destinatarios: age1ejemplo1234567890
+desbloqueo: cli_tty
+politica_aad: host=api.ejemplo.com;path=/v1;method=POST;ttl=300;rol=ops
+header_hmac_sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+-----BEGIN AGE ENCRYPTED FILE-----
+YWdlLWVuY3J5cHRpb24ub3JnL3Yx
+-----END AGE ENCRYPTED FILE-----
+@@`,
+    forense: `# Auditoría Forense OCR
+// perfil: lnd-1.2 · ext: forense/v1 · claves: es
+
+---
+
+@fuente f-factura-001
+titulo: Factura electrónica #001-002-000045
+sha256_original: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+magika_mime: application/pdf
+pagina: 1
+bbox_px: [120, 480, 640, 525]
+@@
+
+@paso p-enmienda-total
+actor: Humano
+enmienda_sobre: @(f-factura-001)
+certeza: Verificado
+
+Corrige lectura OCR: total real 145.00 USD (el original permanece inmutable).
+@@`,
+    broken: `//perfil: lnd-1.2
+// Probando las 5 fallas típicas en --strict
+mcp_token: sk-secreto-en-texto-plano
+
+@nota n-dup
+actor: Agente
+certeza: Verificado
+Línea truncada de terminal | col >
+
+@nota n-dup
+texto: Falta @@ arriba y este id está duplicado
+@@`
+  };
+
+  const labInput = document.getElementById("lab-input");
+  const labOut = document.getElementById("lab-output");
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function validateLocal(src){
+    const lines = src.replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n");
+    const diags = [];
+    const blocks = [];
+    const seenIDs = new Set();
+    let hasTitle = false, hasProfile = false, inFence = false, inML = false, mlStart = 0;
+    let cur = null;
+
+    const add = (ln, lvl, code, msg) => diags.push({ln, lvl, code, msg});
+    const closeCur = (implicit) => {
+      if (!cur) return;
+      if (implicit) add(cur.ln, "warn", "LND-SYN-004", "@" + cur.type + (cur.id ? " " + cur.id : "") + " cerrado sin @@ (error en --strict).");
+      blocks.push(cur);
+      cur = null;
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const ln = i + 1;
+      const raw = lines[i];
+      const st = raw.trimStart();
+
+      if (inML) {
+        if (/^(::|：：)\s*$/.test(st)) inML = false;
+        continue;
+      }
+      if (st.startsWith("```")) { inFence = !inFence; continue; }
+      if (inFence) continue;
+
+      if (raw.startsWith("# ") && !cur) hasTitle = true;
+      if (/^\/\/\s+(perfil|profile|规范版本)\s*[:：]/.test(raw)) hasProfile = true;
+
+      if (raw === "//" || raw.startsWith("// ")) continue;
+      if (/^\/\/\S/.test(raw)) {
+        add(ln, "warn", "LND-SYN-005", "«" + raw.slice(0,18) + "» sin espacio no es comentario.");
+      }
+
+      if (/^(\s*)(mcp_token(?:_read)?)\s*[:：]\s*(.+)$/.test(raw)) {
+        const m = raw.match(/^(\s*)(mcp_token(?:_read)?)\s*[:：]\s*(.+)$/);
+        const val = m[3].trim();
+        if (!/^(sha256:[0-9a-fA-F]{64}|secret:\/\/\S+|vault:\/\/\S+)$/.test(val)) {
+          add(ln, "err", "LND-SEC-005", m[2] + ": en texto plano prohibido (usa @baul).");
+        } else {
+          add(ln, "info", "LND-DEP-001", m[2] + ": deprecado; migra a @baul.");
+        }
+      }
+
+      const rtrim = raw.replace(/[ \t]+$/,"");
+      if (rtrim.endsWith(">") && !(st.startsWith(">") && !st.startsWith(">|")) &&
+          !/(->|=>|-->|==>)$/.test(rtrim) && !/<https?:\/\/[^>\s]+>$/.test(rtrim) &&
+          !/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?>$/.test(rtrim) && !/`[^`]*>$/.test(rtrim)) {
+        if (st.startsWith("|") || ((rtrim.match(/\*\*/g)||[]).length % 2 === 1) || !/^</.test(st)) {
+          add(ln, "warn", "LND-SYN-006", "Línea truncada terminada en «>».");
+        }
+      }
+
+      if (/^(@@|＠＠)\s*$/.test(st)) {
+        if (!cur) add(ln, "err", "LND-SYN-001", "@@ sin bloque abierto.");
+        else closeCur(false);
+        continue;
+      }
+      if (/^---\s*$/.test(st)) {
+        closeCur(true);
+        continue;
+      }
+      const openM = raw.match(/^[@＠]([A-Za-z0-9_\u4e00-\u9fff-]+)(?:[ \t]+(\S+))?[ \t]*$/);
+      if (openM) {
+        closeCur(true);
+        const type = openM[1], id = openM[2] || "";
+        if (id) {
+          if (seenIDs.has(id)) add(ln, "err", "LND-ESQ-001", "ID duplicado: «" + id + "».");
+          seenIDs.add(id);
+        }
+        cur = {ln, type, id, props:{}, inBody:false};
+        continue;
+      }
+      if (cur && !cur.inBody) {
+        if (raw.trim() === "") { cur.inBody = true; continue; }
+        const mlM = raw.match(/^([a-z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff-]*)\s*(::|：：)\s*$/);
+        if (mlM) { inML = true; mlStart = ln; cur.props[mlM[1]] = "(multilínea)"; continue; }
+        const kvM = raw.match(/^([a-z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff-]*)\s*[:：]\s*(.*)$/);
+        if (kvM) { cur.props[kvM[1]] = kvM[2].trim(); continue; }
+        if (/^[A-Z]/.test(raw) && /^[A-Za-z0-9_-]+:/.test(raw)) {
+          add(ln, "warn", "LND-ESQ-003", "Clave que empieza en mayúscula.");
+        }
+        cur.inBody = true;
+      }
+    }
+    if (inML) add(mlStart, "err", "LND-SYN-002", "Propiedad multilínea :: sin cierre.");
+    closeCur(true);
+
+    if (!hasTitle) add(1, "warn", "LND-ESQ-004", "Falta el título # inicial.");
+    if (!hasProfile) add(1, "info", "LND-VER-001", "Falta comentario // perfil: lnd-1.2.");
+
+    for (const b of blocks) {
+      const actor = (b.props.actor || "").toLowerCase();
+      const cert = (b.props.certeza || b.props.certainty || "").toLowerCase();
+      const est = (b.props.estado || b.props.status || "").toLowerCase();
+      if ((actor === "agente" || actor === "agent") && (cert === "verificado" || cert === "verified" || est === "decidida" || est === "decided")) {
+        add(b.ln, "err", "LND-PROV-001", "@" + b.type + " " + b.id + ": actor: Agente no puede marcar Verificado/decidida (regla assume).");
+      }
+      if (b.type === "baul" || b.type === "vault") {
+        const d = b.props.desbloqueo || "";
+        if (!["yubikey_piv","cli_tty","fd_socket"].includes(d)) {
+          add(b.ln, "err", "LND-BAUL-002", "@baul " + b.id + ": desbloqueo inválido (solo yubikey_piv|cli_tty|fd_socket).");
+        }
+        if (!/^vault:\/\/[A-Za-z0-9._/-]+$/.test(b.props.handle_id || "")) {
+          add(b.ln, "err", "LND-BAUL-001", "@baul " + b.id + ": handle_id debe ser vault://…");
+        }
+      }
+      if (b.props.bbox_px) {
+        const bm = b.props.bbox_px.match(/^\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]$/);
+        if (!bm || Number(bm[3]) < Number(bm[1]) || Number(bm[4]) < Number(bm[2])) {
+          add(b.ln, "err", "LND-FOR-002", "@" + b.type + " " + b.id + ": bbox_px inválido o invertido.");
+        }
+      }
+      if (b.props.enmienda_sobre && b.type !== "paso" && b.type !== "step") {
+        add(b.ln, "warn", "LND-FOR-003", "enmienda_sobre: debe ir en un bloque @paso.");
+      }
+    }
+
+    const errs = diags.filter(d => d.lvl === "err" || d.lvl === "warn").length;
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+      <strong>Resultado local (--strict)</strong>
+      <span class="badge ${errs === 0 ? "b-ok" : "b-rd"}">${errs === 0 ? "EXIT 0 · Válido" : "EXIT 1 · " + errs + " hallazgos"}</span>
+    </div>
+    <p style="font-size:.8rem;color:#9cb0cf;margin:.2rem 0 .6rem">${blocks.length} bloques detectados · ${seenIDs.size} IDs únicos</p>`;
+
+    if (diags.length === 0) {
+      html += `<div class="diag-item ok">✓ Sin errores ni avisos sintácticos.</div>`;
+    } else {
+      for (const d of diags) {
+        html += `<div class="diag-item ${d.lvl}"><strong>${esc(d.code)}</strong> <span style="color:#8ea3c7">L${d.ln}</span> — ${esc(d.msg)}</div>`;
+      }
+    }
+    if (blocks.length > 0) {
+      html += `<div style="margin-top:.8rem;border-top:1px solid #26344f;padding-top:.6rem">
+        <strong style="font-size:.82rem">Índice de bloques (equivalente a <code>lnd_outline</code>)</strong>`;
+      for (const b of blocks) {
+        const keys = Object.keys(b.props);
+        html += `<div style="font-size:.78rem;padding:.28rem 0;border-bottom:1px solid #182235;font-family:ui-monospace,monospace">
+          <span style="color:#2ed3c6">@${esc(b.type)}</span> ${esc(b.id || "(sin id)")}
+          <span style="color:#6e83a6">L${b.ln}</span>
+          ${keys.length ? `<span style="color:#9cb0cf">· ${esc(keys.join(", "))}</span>` : ""}
+        </div>`;
+      }
+      html += `</div>`;
+    }
+    labOut.innerHTML = html;
+  }
+
+  document.querySelectorAll("#lab-templates .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      document.querySelectorAll("#lab-templates .chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active");
+      labInput.value = TPLS[c.dataset.tpl] || "";
+      validateLocal(labInput.value);
+    });
+  });
+  document.getElementById("lab-run").addEventListener("click", () => validateLocal(labInput.value));
+  document.getElementById("lab-fmt").addEventListener("click", () => {
+    labInput.value = labInput.value.replace(/\r\n/g,"\n").replace(/\r/g,"\n")
+      .split("\n").map(l => l.replace(/[ \t]+$/,"")).join("\n").trimEnd() + "\n";
+    validateLocal(labInput.value);
+  });
+  document.getElementById("lab-copy").addEventListener("click", () => {
+    const btn = document.getElementById("lab-copy");
+    const done = () => { btn.textContent = "Copiado"; setTimeout(() => btn.textContent = "Copiar fuente", 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(labInput.value).then(done).catch(() => fallbackCopy(labInput.value, done));
+    else fallbackCopy(labInput.value, done);
+  });
+  labInput.addEventListener("input", () => validateLocal(labInput.value));
+
+  // Initial load
+  labInput.value = TPLS.hogar;
+  validateLocal(labInput.value);
+})();
+</script>
+</body>
+</html>
