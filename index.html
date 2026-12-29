@@ -5,196 +5,177 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>LANDDY .lnd — El formato que hace brillar a tu IA (Vibecoders y Técnicos)</title>
+<title>LANDDY .lnd — Notas simples para personas e inteligencia artificial</title>
 <style>
 :root{
-  --bg:#0b0e14;--panel:#121826;--panel2:#182133;--line:#253149;--fg:#eaf0fa;--muted:#9fb0cc;
+  --bg:#090d14;--panel:#121a29;--panel2:#182338;--line:#25334f;--fg:#edf2fb;--muted:#9fb2d1;
   --teal:#2ed3c6;--blue:#4f8cff;--green:#2ecc71;--amber:#f5a623;--purple:#b77aff;--red:#ff5f6d;
 }
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.58}
-a{color:#86b3ff;text-decoration:none}a:hover{text-decoration:underline}
+a{color:#86b4ff;text-decoration:none}a:hover{text-decoration:underline}
 code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .wrap{max-width:1180px;margin:0 auto;padding:0 1.25rem}
-header{background:radial-gradient(1100px 400px at 12% -10%,rgba(46,211,198,.2),transparent),radial-gradient(800px 350px at 88% 0%,rgba(183,122,255,.16),transparent),#0e1320;border-bottom:1px solid var(--line);padding:2.3rem 0 1.8rem}
-.eyebrow{display:inline-flex;gap:.5rem;align-items:center;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);background:rgba(46,211,198,.1);border:1px solid rgba(46,211,198,.3);padding:.22rem .68rem;border-radius:999px}
-h1{font-size:clamp(1.85rem,3.6vw,2.7rem);margin:.8rem 0 .45rem;letter-spacing:-.02em}
-.lead{max-width:760px;color:#c7d3e8;font-size:1.05rem;margin:0}
-.mode-bar{display:inline-flex;gap:.35rem;background:#0d121d;border:1px solid var(--line);padding:.3rem;border-radius:12px;margin-top:1.3rem}
-.mode-bar button{border:none;background:transparent;color:var(--muted);padding:.5rem 1.05rem;border-radius:9px;cursor:pointer;font-weight:700;font-size:.88rem;transition:.15s}
-.mode-bar button.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:#07121e}
+
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulseDot{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+header{background:radial-gradient(1100px 420px at 10% -12%,rgba(46,211,198,.24),transparent),radial-gradient(850px 360px at 90% 0%,rgba(183,122,255,.19),transparent),#0c121e;border-bottom:1px solid var(--line);padding:2.5rem 0 2rem;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:1.4rem;align-items:center}
+.eyebrow{display:inline-flex;gap:.5rem;align-items:center;font-size:.73rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);background:rgba(46,211,198,.1);border:1px solid rgba(46,211,198,.32);padding:.24rem .7rem;border-radius:999px}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);animation:pulseDot 2s ease-in-out infinite}
+h1{font-size:clamp(1.9rem,3.6vw,2.75rem);margin:.8rem 0 .45rem;letter-spacing:-.025em;line-height:1.13;animation:fadeUp .5s ease both}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--teal),#7fb8ff,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:740px;color:#c9d6ed;font-size:1.03rem;margin:0}
+.mode-bar{display:inline-flex;gap:.3rem;background:#090e17;border:1px solid var(--line);padding:.28rem;border-radius:12px;margin-top:1.25rem}
+.mode-bar button{border:none;background:transparent;color:var(--muted);padding:.48rem 1rem;border-radius:9px;cursor:pointer;font-weight:700;font-size:.85rem;transition:.14s}
+.mode-bar button.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:#06121d}
 body.mode-vibe .tech-only{display:none!important}
 body.mode-tech .vibe-only{display:none!important}
-.toc{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.15rem}
-.toc a{font-size:.82rem;color:#cbd5ea;background:var(--panel2);border:1px solid var(--line);padding:.3rem .72rem;border-radius:8px}
-section{padding:2.2rem 0;border-bottom:1px solid #192235}
-h2{font-size:1.38rem;margin:0 0 .35rem}
+
+.preview-card{background:linear-gradient(145deg,#121c30,#0c1320);border:1px solid rgba(46,211,198,.38);border-radius:16px;padding:1rem 1.1rem;box-shadow:0 20px 48px rgba(0,0,0,.45);animation:floatY 5.5s ease-in-out infinite}
+.p-pills{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .65rem}
+.p-pills button{background:#090e18;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.24rem .68rem;font-size:.74rem;font-weight:700;cursor:pointer}
+.p-pills button.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:#06121d;border-color:transparent}
+
+.toc{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.45rem}
+.toc a{font-size:.82rem;color:#cbd5ea;background:var(--panel2);border:1px solid var(--line);padding:.32rem .72rem;border-radius:8px;transition:.14s}
+.toc a:hover{border-color:var(--teal);text-decoration:none}
+
+section{padding:2.25rem 0;border-bottom:1px solid #182235}
+h2{font-size:1.42rem;margin:0 0 .35rem}
 .sub{color:var(--muted);font-size:.92rem;margin:0 0 1.2rem}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1rem}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.95rem}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.05rem 1.15rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.05rem 1.15rem;transition:border-color .15s,transform .15s}
+.card:hover{border-color:#3b4f75;transform:translateY(-2px)}
 .card h3{margin:0 0 .45rem;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem}
-.badge{display:inline-block;font-size:.71rem;font-weight:700;padding:.14rem .5rem;border-radius:999px;white-space:nowrap}
-.b-ok{background:rgba(46,204,113,.16);color:var(--green)}
+.badge{display:inline-block;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;white-space:nowrap}
+.b-ok{background:rgba(46,204,113,.16);color:#6ee7a0}
 .b-tl{background:rgba(46,211,198,.16);color:var(--teal)}
-.b-am{background:rgba(245,166,35,.16);color:var(--amber)}
-.b-pu{background:rgba(183,122,255,.16);color:var(--purple)}
-.code-wrap{position:relative;margin:.55rem 0}
-pre{margin:0;background:#0b1019;border:1px solid var(--line);border-radius:10px;padding:.85rem 1rem;overflow-x:auto;font-size:.82rem;color:#dde7fb}
-.copy-btn{position:relative;float:right;margin:-.15rem 0 0 .5rem;background:var(--panel2);color:#d7e0f5;border:1px solid var(--line);border-radius:6px;padding:.2rem .55rem;font-size:.72rem;cursor:pointer}
-.copy-btn:hover{border-color:var(--teal)}
-.copy-btn.copied{background:var(--green);color:#06210f;border-color:var(--green)}
+.b-am{background:rgba(245,166,35,.16);color:#f9be5c}
+.b-pu{background:rgba(183,122,255,.16);color:#cb9eff}
+pre{margin:0;background:#080d16;border:1px solid var(--line);border-radius:10px;padding:.85rem 1rem;overflow-x:auto;font-size:.8rem;color:#dde7fb}
+.copy-btn{float:right;margin:-.15rem 0 0 .5rem;background:var(--panel2);color:#d7e0f5;border:1px solid var(--line);border-radius:6px;padding:.2rem .55rem;font-size:.72rem;cursor:pointer}
+.copy-btn:hover{border-color:var(--teal)}.copy-btn.copied{background:var(--green);color:#06210f;border-color:var(--green)}
+
 .tbl-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 table{width:100%;border-collapse:collapse;font-size:.84rem}
-th,td{padding:.58rem .72rem;border-bottom:1px solid #1d2638;text-align:left;vertical-align:top}
-th{background:var(--panel2);color:#cdd6ea}
+th,td{padding:.58rem .72rem;border-bottom:1px solid #1d2638;text-align:left;vertical-align:middle}
+th{background:var(--panel2);color:#d5e0f4}
 tr:last-child td{border-bottom:none}
+tbody tr{transition:background .14s,box-shadow .14s}
+tbody tr:hover{background:rgba(46,211,198,.08)!important;box-shadow:inset 3px 0 0 var(--teal)}
+tbody tr.row-pq{background:linear-gradient(90deg,rgba(46,211,198,.12),rgba(79,140,255,.06))}
+.c-yes{color:#6ee7a0;font-weight:700;background:rgba(46,204,113,.09);text-align:center}
+.c-mid{color:#f9be5c;font-weight:600;background:rgba(245,166,35,.08);text-align:center}
+.c-no{color:#7889a8;background:rgba(255,95,109,.04);text-align:center}
+.c-win{color:#74f2ab;font-weight:800;background:rgba(46,204,113,.13)}
 ul.clean{margin:.35rem 0 0;padding-left:1.15rem}ul.clean li{margin:.25rem 0;font-size:.88rem;color:#cfd9ee}
-.hero-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem;margin-top:.8rem}
-.step-box{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:10px;padding:.65rem .75rem;font-size:.81rem}
+.hero-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.65rem;margin-top:.8rem}
+.step-box{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:10px;padding:.7rem .8rem;font-size:.82rem}
 .step-box strong{display:block;color:#fff;margin-bottom:.18rem}
 footer{padding:2rem 0 3rem;color:var(--muted);font-size:.82rem}
+@media(max-width:920px){.hero-grid{grid-template-columns:1fr}.preview-card{animation:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="mode-vibe">
 
 <header>
   <div class="wrap">
-    <span class="eyebrow">Apache-2.0 · LANDDY .lnd · es / en / zh · 100 % Offline</span>
-    <h1><code>.lnd</code> — Notas que tú y tu IA entienden igual</h1>
-    <p class="lead vibe-only">Imagina tarjetas de papel ordenadas que caben en cualquier carpeta. Cualquier persona las lee sin aprender código, y tu IA encuentra la respuesta exacta sin inventar cosas ni leer tu vida entera.</p>
-    <p class="lead tech-only">Sustrato epistémico de texto plano con gramática EBNF única (<code>lnd-1.2</code>), atributos tipados (<code>ext:</code>), bloques cifrados <code>@baul</code> (<code>age-v1-armor</code> + <code>header_hmac_sha256:</code>), proyección por rol (<code>evaporar_en:</code>) y validación dura 0/1 en Go 1.27.</p>
-    <div>
-      <div class="mode-bar" role="tablist" aria-label="Nivel de lectura">
-        <button id="btn-vibe" class="active" type="button">✨ Novatos / Vibecoders</button>
-        <button id="btn-tech" type="button">⚙️ Técnico Avanzado</button>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Formato abierto · Apache-2.0 · es / en / zh · Offline</span>
+        <h1><code>.lnd</code> — El archivo de texto que <em>tú y tu IA entienden igual</em></h1>
+        <p class="lead vibe-only">No hace falta saber programar. Imagina tarjetas limpias que guardan tus notas de casa, decisiones o proyectos en una carpeta normal, listas para que cualquier asistente las encuentre en milisegundos sin inventar cosas.</p>
+        <p class="lead tech-only">Sustrato de texto plano con gramática EBNF única (<code>lnd-1.2</code>), atributos tipados (<code>ext:</code>), bloques cifrados <code>@baul</code> (<code>age-v1-armor</code> + HMAC), proyección por rol (<code>evaporar_en:</code>) y validación estricta 0/1 en Go 1.27.</p>
+        <div>
+          <div class="mode-bar" role="tablist" aria-label="Nivel de lectura">
+            <button id="btn-vibe" class="active" type="button">✨ Para empezar</button>
+            <button id="btn-tech" type="button">⚙️ Técnico</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);font-weight:700">Mira un ejemplo real</div>
+        <div class="p-pills" id="p-pills">
+          <button class="active" type="button" data-p="compras">🛒 Compras</button>
+          <button type="button" data-p="viaje">✈️ Viaje</button>
+          <button type="button" data-p="decision">🎯 Decisión</button>
+          <button type="button" data-p="baul">🔐 Clave</button>
+        </div>
+        <pre id="p-code">@nota compras-semana
+titulo: Supermercado del sábado
+- Fruta fresca y huevos
+- Leche vegetal y detergente
+@@</pre>
+        <div id="p-cap" style="font-size:.8rem;color:#b8c7e0;margin-top:.45rem">→ Empieza con <code>@nota nombre</code> y cierra con <code>@@</code>. Cualquier persona lo lee en segundos.</div>
       </div>
     </div>
+
     <nav class="toc">
       <a href="#que-es">Qué es</a>
-      <a href="#hogar">Casa y día a día</a>
-      <a href="#rotacion">Rotar claves sin exponerlas</a>
-      <a href="#sinergia">Por qué .lnd × Paquidermus</a>
-      <a href="#top5">Ranking Top 5 memorias IA</a>
+      <a href="#hogar">En casa</a>
+      <a href="#rotacion">Proteger claves</a>
+      <a href="#sinergia">Por qué usar .lnd + Paquidermus</a>
+      <a href="#top5">Comparativa de memorias</a>
       <a href="#ejemplos">Ejemplos</a>
-      <a href="landdy-onepage.html" style="border-color:rgba(46,211,198,.5);color:#2ed3c6">Enciclopedia completa →</a>
+      <a href="landdy-onepage.html" style="border-color:rgba(46,211,198,.55);color:#2ed3c6;font-weight:700">Enciclopedia completa →</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
-
-  <!-- QUE ES -->
   <section id="que-es">
-    <h2 class="vibe-only">Una tarjeta en 5 segundos</h2>
+    <h2 class="vibe-only">¿Por qué no basta con un Word, PDF o nota normal?</h2>
     <h2 class="tech-only">Sintaxis formal, gramática EBNF y versionado <code>ext:</code></h2>
-
-    <div class="grid2 vibe-only">
-      <div class="card">
-        <h3>Así se escribe una tarjeta <code>.lnd</code> <span class="badge b-tl">Fácil</span></h3>
-        <button class="copy-btn">Copiar</button>
-        <pre><code>@nota compras-semana
-titulo: Supermercado del sábado
-- Fruta fresca y huevos
-- Leche vegetal y detergente
-@@</code></pre>
-        <p style="font-size:.86rem;color:#b8c6e0;margin:.6rem 0 0"><strong>Eso es todo.</strong> Empieza con <code>@tipo nombre</code>, lleva etiquetas simples (<code>titulo:</code>) y termina con <code>@@</code>. Funciona en <strong>español, inglés y chino</strong>.</p>
-      </div>
-      <div class="card">
-        <h3>¿Por qué es mejor que un PDF, Word o JSON?</h3>
-        <ul class="clean">
-          <li><strong>No se rompe con un espacio o coma</strong> (a diferencia de JSON o YAML).</li>
-          <li><strong>La puedes abrir en cualquier celular o bloc de notas</strong> aunque no tengas internet.</li>
-          <li><strong>Tu IA no se confunde</strong>: sabe exactamente dónde empieza y termina cada idea, y si un dato es <code>Verificado</code> o solo un <code>Supuesto</code>.</li>
-          <li><strong>Nunca pierdes el control</strong>: son tus archivos, en tu carpeta, para siempre.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="grid2 tech-only">
-      <div class="card">
-        <h3>Perfil desacoplado <code>lnd-1.2</code> + <code>ext:</code> <span class="badge b-pu">EBNF</span></h3>
-        <button class="copy-btn">Copiar</button>
-        <pre><code>// lnd_case: exp-418 · commit: 6a15e50 · hmac_sha256: &lt;64-hex&gt;
-# Título del expediente
-
-// perfil: lnd-1.2 · ext: ontologia/v1, forense/v1 · claves: es
-
----
-// ids: f-orig, a-dato
-
-@afirmacion a-dato
-actor: Agente
-certeza: Supuesto        // LND-PROV-001 impide Verificado sin humano
-confianza: 0.87
-fuente: f-orig
-@@</code></pre>
-      </div>
-      <div class="card">
-        <h3>Garantías verificables de <code>lnd-format</code></h3>
-        <ul class="clean">
-          <li><strong>Gramática única</strong>: <a href="spec/EBNF.md"><code>spec/EBNF.md</code></a> desambigua <code>texto:</code> (antes de la primera línea en blanco) frente a cuerpo Markdown libre.</li>
-          <li><strong>Registro tipado en <code>.lnd</code></strong>: <a href="spec/schema-v12.lnd"><code>spec/schema-v12.lnd</code></a> valida bloque permitido, tipo, enum y no repetición.</li>
-          <li><strong>Retrocompatibilidad 100 %</strong>: todos los documentos <code>lnd-1.1</code> siguen pasando <code>--strict</code> con 0 errores.</li>
-          <li><strong>Multilingüe canónico</strong>: una sola tabla (<code>es</code> / <code>en</code> / <code>zh</code>) con el mismo árbol AST y <code>lnd_keys.py --verificar</code>.</li>
-        </ul>
-      </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Característica</th><th style="text-align:center">Word / PDF</th><th style="text-align:center">JSON / YAML</th><th style="text-align:center">Markdown libre</th><th style="text-align:center;border-top:2px solid var(--teal);color:#fff">LANDDY <code>.lnd</code></th></tr></thead>
+        <tbody>
+          <tr><td>Se abre en cualquier dispositivo sin apps</td><td class="c-mid">◐ Lector</td><td class="c-yes">✓ Sí</td><td class="c-yes">✓ Sí</td><td class="c-win" style="text-align:center">✓ Sí (UTF-8)</td></tr>
+          <tr><td>Fácil de editar a mano sin romper comas</td><td class="c-yes">✓ Sí</td><td class="c-no">— Frágil</td><td class="c-yes">✓ Sí</td><td class="c-win" style="text-align:center">✓ Sí</td></tr>
+          <tr><td>La IA distingue datos verificados vs. supuestos</td><td class="c-no">— No</td><td class="c-mid">◐ Manual</td><td class="c-no">— No</td><td class="c-win" style="text-align:center">✓ Nativo</td></tr>
+          <tr><td>Oculta partes privadas antes de compartir</td><td class="c-no">— No</td><td class="c-no">— No</td><td class="c-no">— No</td><td class="c-win" style="text-align:center">✓ evaporar_en</td></tr>
+          <tr><td>Guarda secretos cifrados sin exponerlos al LLM</td><td class="c-no">— No</td><td class="c-no">— No</td><td class="c-no">— No</td><td class="c-win" style="text-align:center">✓ @baul</td></tr>
+          <tr><td>Funciona en español, inglés y chino nativo</td><td class="c-mid">◐ Texto</td><td class="c-no">— Inglés</td><td class="c-mid">◐ Texto</td><td class="c-win" style="text-align:center">✓ ES / EN / ZH</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <!-- HOGAR Y COTIDIANO -->
   <section id="hogar">
-    <h2>La IA ya vive en casa: usos cotidianos de <code>.lnd</code></h2>
-    <p class="sub vibe-only">No hace falta ser programador para ordenar tu hogar, tus gastos, tus recetas o tus viajes.</p>
-    <p class="sub tech-only">Casos B2C/personales que aprovechan proyección (<code>evaporar_en:</code>), <code>certeza:</code> y citas verificables sin bases de datos externas.</p>
+    <h2>Útil desde el primer día: en casa, con tu familia o en el trabajo</h2>
     <div class="grid3">
-      <div class="card">
-        <h3>🏠 Casa y garantías <span class="badge b-tl">Hogar</span></h3>
-        <p class="vibe-only" style="font-size:.86rem;color:#c3d0e8">«¿Hasta cuándo tiene garantía la lavadora?» Tu IA te contesta la fecha exacta porque la leyó de tu tarjeta, no la inventó.</p>
-        <p class="tech-only" style="font-size:.84rem;color:#c3d0e8"><code>@nota</code> con <code>fecha:</code>, <code>evaporar_en: vista_visitas</code> y hash de factura. Consulta offline en 13 ms.</p>
-        <a href="examples/es/hogar-rutina-gastos.lnd">Ver hogar-rutina-gastos.lnd →</a>
-      </div>
-      <div class="card">
-        <h3>👨‍👩‍👧 Viajes y escuela <span class="badge b-ok">Familia</span></h3>
-        <p class="vibe-only" style="font-size:.86rem;color:#c3d0e8">Una sola hoja para toda la familia: los papás ven el presupuesto, y cuando la compartes con los niños solo sale la lista de la mochila.</p>
-        <p class="tech-only" style="font-size:.84rem;color:#c3d0e8"><code>evaporar_en: vista_ninos</code> + <code>clasificado: true</code>. <code>lnd project --perfil vista_ninos</code> poda presupuesto e índices <code>// ids:</code>.</p>
-        <a href="examples/es/estudio-y-viaje-familiar.lnd">Ver estudio-y-viaje-familiar.lnd →</a>
-      </div>
-      <div class="card">
-        <h3>🐾 Salud y mascotas <span class="badge b-am">Cuidado</span></h3>
-        <p class="vibe-only" style="font-size:.86rem;color:#c3d0e8">Vacunas del perro, dosis, citas médicas y alergias de la familia en un archivo limpio que puedes llevar en tu teléfono sin conexión.</p>
-        <p class="tech-only" style="font-size:.84rem;color:#c3d0e8"><code>certeza: Verificado</code> + <code>fuente:</code> hacia comprobante OCR (<code>bbox_px:</code>) y enmienda humana no destructiva.</p>
-        <a href="examples/es/hogar-rutina-gastos.lnd">Ver bloque h-mascota-vacunas →</a>
-      </div>
+      <div class="card"><h3>🏠 Casa y garantías <span class="badge b-tl">Hogar</span></h3><p style="font-size:.86rem;color:#c3d0e8">Registra garantías, compras recurrentes y contactos en un solo lugar para que tu asistente responda sin adivinar.</p><a href="examples/es/hogar-rutina-gastos.lnd">Ver ejemplo →</a></div>
+      <div class="card"><h3>👨‍👩‍👧 Viajes con vista segura <span class="badge b-ok">Familia</span></h3><p style="font-size:.86rem;color:#c3d0e8">Los padres ven reservas y presupuesto; al compartir con los niños, <code>evaporar_en: vista_ninos</code> muestra solo actividades y mochila.</p><a href="examples/es/estudio-y-viaje-familiar.lnd">Ver ejemplo →</a></div>
+      <div class="card"><h3>🐾 Salud y mascotas <span class="badge b-am">Cuidado</span></h3><p style="font-size:.86rem;color:#c3d0e8">Vacunas, citas médicas y alergias siempre disponibles en tu teléfono aunque no tengas conexión a internet.</p><a href="examples/es/hogar-rutina-gastos.lnd">Ver ejemplo →</a></div>
     </div>
   </section>
 
-  <!-- ROTACION DE CLAVES SIN EXPONERLAS -->
   <section id="rotacion">
-    <h2>Caso estrella: rotar claves de infraestructura sin exponer ni una sola contraseña</h2>
-    <p class="sub vibe-only">Cómo le pides a tu IA que cambie la llave de tu servidor sin darle jamás la llave.</p>
-    <p class="sub tech-only">Flujo zero-exposure completo combinando <code>@baul</code> (<code>age-v1-armor</code>), <code>politica_aad:</code>, <code>desbloqueo: fd_socket|yubikey_piv</code>, saga <code>lnd emit-plan</code> y mediación ciega MCP.</p>
-
+    <h2>Cómo rotar contraseñas de servidores sin mostrárselas a la IA</h2>
     <div class="vibe-only card">
-      <h3>Imagínalo como un sobre lacrado en el banco</h3>
       <div class="hero-flow">
-        <div class="step-box"><strong>1 · El sobre</strong>La contraseña real vive cifrada dentro de <code>@baul</code>. La IA solo ve el nombre: <code>vault://infra/prod-db</code>.</div>
-        <div class="step-box"><strong>2 · La regla</strong>Un sello dice para qué sirve: «solo para cambiar la clave en <code>db-admin</code> hoy durante 2 minutos».</div>
-        <div class="step-box"><strong>3 · El cajero ciego</strong>Un programa local verifica el sello, mete la clave directo en la conexión segura y <strong>no se la muestra a la IA</strong>.</div>
-        <div class="step-box"><strong>4 · Si algo falla</strong>Regresa solo a la llave anterior y anota qué pasó sin guardar jamás la contraseña.</div>
+        <div class="step-box"><strong>1 · Sobre lacrado</strong>La contraseña vive cifrada en <code>@baul</code>. La IA solo lee un apodo: <code>vault://infra/prod-db</code>.</div>
+        <div class="step-box"><strong>2 · Permiso temporal</strong>Un sello indica para qué servidor y cuántos minutos sirve la llave.</div>
+        <div class="step-box"><strong>3 · Intermediario ciego</strong>Un programa local verifica el sello y aplica la llave sin enseñársela jamás al chat.</div>
+        <div class="step-box"><strong>4 · Vuelta atrás segura</strong>Si falla la comprobación, regresa a la clave anterior sin registrar secretos.</div>
       </div>
-      <p style="margin:.85rem 0 0;font-size:.87rem"><a href="examples/es/rotacion-claves-infra.lnd">Abrir el ejemplo completo rotacion-claves-infra.lnd →</a></p>
+      <p style="margin:.85rem 0 0;font-size:.87rem"><a href="examples/es/rotacion-claves-infra.lnd">Abrir rotacion-claves-infra.lnd →</a></p>
     </div>
-
     <div class="tech-only grid2">
       <div class="card">
-        <h3>Bloque <code>@baul</code> + contrato de política AAD <span class="badge b-pu">Zero-Exposure</span></h3>
-        <button class="copy-btn">Copiar</button>
+        <h3>Bloque <code>@baul</code> + <code>politica_aad:</code> <span class="badge b-pu">Zero-Exposure</span></h3>
+        <button class="copy-btn" type="button">Copiar</button>
         <pre><code>@baul b-db-prod-new
 handle_id: vault://infra/prod-db/next
 formato: age-v1-armor
-desbloqueo: yubikey_piv   // env prohibido (LND-BAUL-002)
-politica_aad: host=db-admin.internal;path=/v1/users/commit;method=POST;ttl=120;rol=rotador
+desbloqueo: yubikey_piv
+politica_aad: host=db-admin.internal;method=POST;ttl=120
 header_hmac_sha256: &lt;64-hex&gt;
 
 -----BEGIN AGE ENCRYPTED FILE-----
@@ -203,67 +184,93 @@ header_hmac_sha256: &lt;64-hex&gt;
 @@</code></pre>
       </div>
       <div class="card">
-        <h3>Pipeline de ejecución ciega (verificado por Criterio 4 y 6)</h3>
+        <h3>Verificación paso a paso</h3>
         <ul class="clean">
-          <li><strong>Paso 1</strong>: <code>lnd baul verify --hmac-key …</code> — alterar 1 carácter en <code>politica_aad:</code> aborta con salida <code>1</code> (<code>LND-BAUL-004</code>).</li>
-          <li><strong>Paso 2</strong>: <code>lnd emit-plan --format json</code> valida grafo <code>@proceso</code>/<code>@paso</code>, <code>compensacion:</code> y TIP 1 (<code>composeService:</code>).</li>
-          <li><strong>Paso 3</strong>: El LLM llama <code>lnd_outline</code> y <code>lnd_get_blocks</code>; el servidor MCP redacta el payload (<code>[REDACTED: blind vault handle vault://…]</code>).</li>
-          <li><strong>Paso 4</strong>: El mediador abre el sobre vía <code>fd_socket</code>/<code>yubikey_piv</code>, valida UCAN/Cerbos + AAD e inyecta la credencial en TLS saliente. Cero bytes en contexto, entorno o logs.</li>
+          <li><code>lnd baul verify</code> rechaza el archivo si cambia un solo carácter.</li>
+          <li><code>lnd emit-plan</code> comprueba el orden y la reversa antes de ejecutar.</li>
+          <li>MCP <code>lnd_get_blocks</code> entrega solo <code>vault://…</code> al modelo.</li>
+          <li>Cero credenciales en prompts, variables de entorno ni registros.</li>
         </ul>
-        <p style="margin:.6rem 0 0;font-size:.84rem"><a href="examples/es/rotacion-claves-infra.lnd">Ver rotacion-claves-infra.lnd →</a></p>
       </div>
     </div>
   </section>
 
-  <!-- SINERGIA LND x PAQUIDERMUS -->
   <section id="sinergia">
-    <h2>Por qué <code>.lnd</code> hace que Paquidermus brille el doble</h2>
-    <p class="sub">Un índice sobre Markdown plano solo adivina texto; un índice sobre <code>.lnd</code> entiende tipos, certeza, permisos y hashes.</p>
-    <div class="grid3">
-      <div class="card"><h3>🎯 Búsqueda con sentido</h3><p class="muted" style="font-size:.85rem">Filtrar <code>--type decision --status open</code> o <code>certeza: Verificado</code> es instantáneo porque el formato ya trae estructura.</p></div>
-      <div class="card"><h3>🔗 Citas que no mienten</h3><p class="muted" style="font-size:.85rem">Cada bloque tiene <code>archivo#id@hash</code>. Si alguien cambia una coma, <code>resolve</code> avisa <code>stale</code> al instante.</p></div>
-      <div class="card"><h3>🛡️ Seguridad nativa</h3><p class="muted" style="font-size:.85rem"><code>oculto: si</code>, <code>evaporar_en:</code>, <code>@baul</code> y <code>actor: Agente → Supuesto</code> viven en el propio archivo, no solo en una app.</p></div>
-    </div>
-  </section>
-
-  <!-- RANKING TOP 5 MEMORIAS DE IA -->
-  <section id="top5">
-    <h2>Ranking actual: Top 5 memorias de IA vs. Paquidermus</h2>
-    <p class="sub">Fuentes públicas de benchmarks <strong>LoCoMo</strong>, <strong>LongMemEval</strong> y <strong>BEAM</strong> (autoreportados por cada vendor en la nube con jueces LLM) contrastados honestamente con nuestras <strong>mediciones locales reproducibles en Go 1.27</strong>.</p>
+    <h2>Ahorro real al combinar <code>.lnd</code> con Paquidermus</h2>
+    <p class="sub">Medido sobre 2 083 repositorios reales (10 consultas EN/ES, <code>tokens = ceil(bytes/4)</code>). Pasa el mouse por las filas para comparar.</p>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Sistema</th><th>Arquitectura</th><th>LoCoMo / LongMemEval / BEAM*</th><th>Latencia típica</th><th>Local / Offline</th><th>Citas + <code>@baul</code> + RBAC</th></tr></thead>
+        <thead><tr><th>Método</th><th style="text-align:right">Pasos / Q</th><th style="text-align:right">Tokens / Q</th><th style="text-align:right">Ahorro vs. leer todo</th><th style="text-align:right">Latencia p50</th></tr></thead>
         <tbody>
-          <tr><td><strong>1 · Mem0</strong></td><td>Híbrida (Vector + BM25 + grafo entidades)</td><td>~92,5 % LoCoMo · ~94,4 % LongMemEval-S</td><td>~180 ms (API nube)</td><td>Parcial (self-host)</td><td>No</td></tr>
-          <tr><td><strong>2 · Zep / Graphiti</strong></td><td>Grafo temporal de conocimiento</td><td>~94,7 % LoCoMo · ~90,2 % LongMemEval</td><td>~104–155 ms (API nube)</td><td>Self-host grafo</td><td>No</td></tr>
-          <tr><td><strong>3 · Letta</strong> *(ex-MemGPT)*</td><td>SO de memoria editable por el agente</td><td>Context-Bench (enfoque agéntico)</td><td>Variable (pasos LLM)</td><td>Sí (server)</td><td>No</td></tr>
-          <tr><td><strong>4 · Cognee</strong></td><td>Pipelines modulares de grafo + vector</td><td>~0,79 BEAM (tokens altos)</td><td>Variable (grafo)</td><td>Sí (pipeline)</td><td>No</td></tr>
-          <tr><td><strong>5 · Supermemory</strong></td><td>Capa unificada TS/edge multi-fuente</td><td>~94,0 % LongMemEval-S</td><td>Edge nube rápido</td><td>Parcial</td><td>No</td></tr>
-          <tr style="background:rgba(46,211,198,.08)"><td><strong>Paquidermus + <code>.lnd</code></strong></td><td><strong>Sustrato <code>.lnd</code> + FTS5 + CJK + <code>sqlite-vec</code></strong></td><td><strong>100 % Recall@5</strong> *(nuestro set EN/ES/ZH y 2 083★)* — pendiente correr LoCoMo/MIRACL</td><td><strong>14 ms p50 local</strong> *(46 ms híbrido)*</td><td><strong>100 % offline</strong></td><td><strong>Sí (<code>#id@hash</code>, <code>@baul</code>, UCAN/Cerbos, CSP)</strong></td></tr>
+          <tr><td>Leer archivos completos sin índice</td><td style="text-align:right">8,0</td><td style="text-align:right">241 076</td><td style="text-align:right">0,0 %</td><td style="text-align:right">—</td></tr>
+          <tr><td>Buscar con grep + abrir archivo</td><td style="text-align:right">2,0</td><td style="text-align:right">54 398</td><td style="text-align:right">77,4 %</td><td style="text-align:right">2 ms</td></tr>
+          <tr><td><code>zk</code> (Markdown FTS)</td><td style="text-align:right">1,0</td><td style="text-align:right">771</td><td style="text-align:right">99,7 %</td><td style="text-align:right">56 ms</td></tr>
+          <tr><td><code>engram</code> (SQLite FTS)</td><td style="text-align:right">1,0</td><td style="text-align:right">362</td><td style="text-align:right">99,8 %</td><td style="text-align:right">19 ms</td></tr>
+          <tr class="row-pq"><td><strong>Paquidermus + <code>.lnd</code></strong></td><td style="text-align:right" class="c-win">1,0</td><td style="text-align:right" class="c-win">177</td><td style="text-align:right" class="c-win">99,9 %</td><td style="text-align:right" class="c-win">14 ms ★</td></tr>
+          <tr><td><code>qmd</code> (Node/TS FTS)</td><td style="text-align:right">1,0</td><td style="text-align:right">140</td><td style="text-align:right">99,9 %</td><td style="text-align:right">163 ms</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="muted" style="font-size:.79rem;margin-top:.55rem">*Nota de rigor: los porcentajes de Mem0, Zep, Cognee y Supermemory provienen de reportes públicos de cada proveedor (suelen variar según juez LLM y harness). Paquidermus <strong>no inventa</strong> un puntaje LoCoMo sin correrlo; sus <code>14 ms p50</code>, <code>396 ms</code> ingesta y <code>100 % Recall@5</code> sí están medidos localmente en Go 1.27.</p>
   </section>
 
-  <!-- EJEMPLOS -->
+  <section id="top5">
+    <h2>Panorama: Top 5 memorias de IA vs. Paquidermus + <code>.lnd</code></h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Sistema</th><th>Arquitectura</th><th>Benchmarks públicos*</th><th>Latencia</th><th style="text-align:center">Offline</th><th style="text-align:center"><code>@baul</code> + roles</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1 · Mem0</strong></td><td>Vector + BM25 + grafo</td><td>~92,5 % LoCoMo · ~94,4 % LongMemEval-S</td><td>~180 ms (nube)</td><td class="c-mid">◐ Parcial</td><td class="c-no">— No</td></tr>
+          <tr><td><strong>2 · Zep / Graphiti</strong></td><td>Grafo temporal</td><td>~94,7 % LoCoMo · ~90,2 % LongMemEval</td><td>~104–155 ms (nube)</td><td class="c-mid">◐ Self-host</td><td class="c-no">— No</td></tr>
+          <tr><td><strong>3 · Letta</strong></td><td>Bloques editables</td><td>Context-Bench</td><td>Variable</td><td class="c-yes">✓ Sí</td><td class="c-no">— No</td></tr>
+          <tr><td><strong>4 · Cognee</strong></td><td>Grafo + vector</td><td>~0,79 BEAM</td><td>Variable</td><td class="c-yes">✓ Sí</td><td class="c-no">— No</td></tr>
+          <tr><td><strong>5 · Supermemory</strong></td><td>Edge multi-fuente</td><td>~94,0 % LongMemEval-S</td><td>Edge nube</td><td class="c-mid">◐ Parcial</td><td class="c-no">— No</td></tr>
+          <tr class="row-pq"><td><strong>Paquidermus + <code>.lnd</code></strong></td><td><strong><code>.lnd</code> + FTS5 + CJK + vec</strong></td><td><strong>100 % Recall@5</strong> (local EN/ES/ZH y 2 083★)</td><td class="c-win">14 ms local</td><td class="c-yes">✓ 100 %</td><td class="c-yes">✓ Único</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:.45rem">*Las cifras de los 5 primeros provienen de reportes públicos de cada proveedor en la nube; Paquidermus muestra únicamente sus mediciones locales reproducibles en Go 1.27.</p>
+  </section>
+
   <section id="ejemplos">
-    <h2>Explora los ejemplos y la especificación</h2>
+    <h2>Explora los ejemplos y la referencia completa</h2>
     <div class="grid3">
-      <div class="card"><h3>🏡 Hogar y rutina</h3><p class="muted" style="font-size:.83rem">Lista de mercado, garantía de lavadora, vacunas de mascota y menú familiar.</p><a href="examples/es/hogar-rutina-gastos.lnd">examples/es/hogar-rutina-gastos.lnd →</a></div>
-      <div class="card"><h3>🔐 Rotación ciega de claves</h3><p class="muted" style="font-size:.83rem"><code>@baul</code>, <code>politica_aad:</code>, saga y proxy ciego TLS sin exponer secretos.</p><a href="examples/es/rotacion-claves-infra.lnd">examples/es/rotacion-claves-infra.lnd →</a></div>
-      <div class="card"><h3>✈️ Viaje familiar seguro</h3><p class="muted" style="font-size:.83rem">Presupuesto privado podado automáticamente para <code>vista_ninos</code>.</p><a href="examples/es/estudio-y-viaje-familiar.lnd">examples/es/estudio-y-viaje-familiar.lnd →</a></div>
+      <div class="card"><h3>📖 Enciclopedia completa</h3><p style="font-size:.83rem;color:var(--muted)">Todos los bloques, extensiones, laboratorio en vivo, skills e ideas de adopción.</p><a href="landdy-onepage.html">Abrir landdy-onepage.html →</a></div>
+      <div class="card"><h3>🏡 Casa y rutina</h3><p style="font-size:.83rem;color:var(--muted)">Compras, garantía de lavadora, vacunas de mascota y menú familiar.</p><a href="examples/es/hogar-rutina-gastos.lnd">Ver hogar-rutina-gastos.lnd →</a></div>
+      <div class="card"><h3>🚀 Paquidermus One-Page</h3><p style="font-size:.83rem;color:var(--muted)">Calculadora interactiva de tokens/costo, gráficas y comparativa.</p><a href="../paquidermus-onepage.html">Abrir paquidermus-onepage.html →</a></div>
     </div>
   </section>
-
 </main>
 
 <footer class="wrap">
-  <p><code>lnd-format</code> · Licencia Apache-2.0 · 100 % offline · CSP hermética (sin peticiones externas ni telemetría).</p>
-  <p>Recursos locales: <a href="README.es.md">README.es.md</a> · <a href="spec/SPEC.es.md">SPEC.es.md</a> · <a href="spec/EBNF.md">EBNF.md</a> · <a href="spec/schema-v12.lnd">schema-v12.lnd</a> · <a href="../paquidermus-onepage.html">One-Page Paquidermus</a></p>
+  <p><code>lnd-format</code> · Licencia Apache-2.0 · 100 % offline · CSP hermética (sin peticiones externas ni rastreadores).</p>
 </footer>
 
 <script>
+const DEMOS = {
+  compras: {
+    code: `@nota compras-semana\ntitulo: Supermercado del sábado\n- Fruta fresca y huevos\n- Leche vegetal y detergente\n@@`,
+    cap: "→ Empieza con <code>@nota nombre</code> y cierra con <code>@@</code>. Cualquier persona lo lee en segundos."
+  },
+  viaje: {
+    code: `@nota presupuesto-viaje\nevaporar_en: vista_ninos\ntotal: 1 200 USD (vuelos y hotel)\n@@`,
+    cap: "→ Al generar la vista para los niños, este bloque desaparece solo y solo queda el plan de actividades."
+  },
+  decision: {
+    code: `@decision d-panel-solar\nopciones: Instalar ahora · Esperar 1 año\nelegida: Instalar ahora\nreabrir_si: la tarifa baja más de 25 %\n@@`,
+    cap: "→ Cada decisión importante queda clara: qué elegiste y cuándo valdría la pena cambiar de idea."
+  },
+  baul: {
+    code: `@baul b-clave-prod\nhandle_id: vault://servidor/api\ndesbloqueo: yubikey_piv\nheader_hmac_sha256: <sello-64-hex>\n@@`,
+    cap: "→ El secreto queda cifrado; la IA solo ve un identificador opaco y nunca lee la contraseña."
+  }
+};
+document.querySelectorAll('#p-pills button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#p-pills button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const d = DEMOS[b.dataset.p];
+  document.getElementById('p-code').textContent = d.code;
+  document.getElementById('p-cap').innerHTML = d.cap;
+}));
 const setMode = m => {
   document.body.className = 'mode-' + m;
   document.getElementById('btn-vibe').classList.toggle('active', m === 'vibe');
@@ -271,21 +278,15 @@ const setMode = m => {
 };
 document.getElementById('btn-vibe').onclick = () => setMode('vibe');
 document.getElementById('btn-tech').onclick = () => setMode('tech');
-
-document.querySelectorAll('.copy-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const code = btn.nextElementSibling.innerText;
-    const done = () => {
-      const old = btn.textContent;
-      btn.textContent = 'Copiado ✓';
-      btn.classList.add('copied');
-      setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1400);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(done).catch(done);
-    } else { done(); }
-  });
-});
+document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+  const code = btn.nextElementSibling.innerText;
+  const done = () => {
+    const old = btn.textContent; btn.textContent = 'Copiado ✓'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(done);
+  else done();
+}));
 </script>
 </body>
 </html>

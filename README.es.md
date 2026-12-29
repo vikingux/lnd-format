@@ -9,7 +9,7 @@ python3 tools/lnd_check_v12.py --estricto examples/es/hello.lnd
 python3 tools/pruebas_v12.py
 ```
 
-Python 3, sin dependencias. **Home interactivo (Novatos / Vibecoders y Técnico, offline, CSP hermética):** [index.html](index.html) · **Enciclopedia autodocumental completa (formatos, modos, CLI, skills, laboratorio en vivo, recovecos e ideas):** [landdy-onepage.html](landdy-onepage.html). Para ver un `.lnd` en el navegador: [conocimiento.wiki](https://github.com/vikingux/conocimiento-wiki).
+Python 3, sin dependencias. **Home interactivo (Para empezar y Técnico, offline, CSP hermética):** [index.html](index.html) · **Enciclopedia autodocumental completa (formatos, modos, CLI, skills, laboratorio en vivo, casos borde e ideas):** [landdy-onepage.html](landdy-onepage.html). Para ver un `.lnd` en el navegador: [conocimiento.wiki](https://github.com/vikingux/conocimiento-wiki).
 
 ### Nuevos ejemplos destacados (lnd-1.2)
 

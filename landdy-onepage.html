@@ -141,6 +141,26 @@ textarea.mono:focus{border-color:var(--teal)}
 .svg-card{background:#080d16;border:1px solid var(--line);border-radius:12px;padding:1rem;overflow-x:auto}
 footer{padding:2rem 2.2rem 3.5rem;color:var(--muted);font-size:.82rem;background:var(--bg2)}
 
+/* Hover-interactive tables & inductive hero animations */
+tbody tr{transition:background .14s ease,box-shadow .14s ease}
+tbody tr:hover{background:rgba(46,211,198,.08)!important;box-shadow:inset 3px 0 0 var(--teal)}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes glowPulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes flowDash{to{stroke-dashoffset:-28}}
+.hero-split{display:grid;grid-template-columns:1.15fr .85fr;gap:1.3rem;align-items:center}
+.story-card{background:linear-gradient(145deg,#121c2e,#0d1422);border:1px solid rgba(46,211,198,.35);border-radius:16px;padding:1rem 1.1rem;box-shadow:0 18px 48px rgba(0,0,0,.45);animation:floatY 5.5s ease-in-out infinite}
+.story-card pre{background:#070c14;border:1px solid #24334f;font-size:.77rem;padding:.72rem .85rem}
+.persona-bar{display:flex;flex-wrap:wrap;gap:.36rem;margin-bottom:.65rem}
+.persona-btn{background:#0c1320;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.24rem .68rem;font-size:.74rem;font-weight:700;cursor:pointer;transition:.15s}
+.persona-btn:hover{border-color:var(--teal);color:#fff}
+.persona-btn.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:#06121d;border-color:transparent}
+.svg-flow-anim{stroke-dasharray:8 6;animation:flowDash 1.4s linear infinite}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);animation:glowPulse 2s ease-in-out infinite}
+.win-cell{background:rgba(46,204,113,.13);color:#7ef0ad;font-weight:700}
+@media(max-width:960px){.hero-split{grid-template-columns:1fr}.story-card{animation:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 /* Responsive */
 @media(max-width:960px){
   .shell{grid-template-columns:1fr}
@@ -193,7 +213,7 @@ footer{padding:2rem 2.2rem 3.5rem;color:var(--muted);font-size:.82rem;background
     <div class="nav-group">Operación</div>
     <a href="#cli"><span>CLI <code>lnd</code> (Go 1.27)</span><span class="num">09</span></a>
     <a href="#skills"><span>Skills y <code>lnd adopt</code></span><span class="num">10</span></a>
-    <a href="#recovecos"><span>Recovecos y trampas</span><span class="num">11</span></a>
+    <a href="#recovecos"><span>Detalles y casos borde</span><span class="num">11</span></a>
     <div class="nav-group">Práctica y Futuro</div>
     <a href="#laboratorio"><span>Laboratorio en vivo</span><span class="num">12</span></a>
     <a href="#diagnosticos"><span>Todos los LND-*</span><span class="num">13</span></a>
@@ -210,24 +230,45 @@ footer{padding:2rem 2.2rem 3.5rem;color:var(--muted);font-size:.82rem;background
 
 <main>
 <header class="hero">
-  <div class="inner">
-    <span class="eyebrow">LANDDY .lnd · lnd-1.2 · Apache-2.0 · es / en / zh · 100 % Offline</span>
-    <h1>La guía total de <code>.lnd</code>: formatos, modos, recovecos, skills e ideas</h1>
-    <p class="lead vibe-only">Una sola página que lo explica todo desde cero: cómo convertir tus notas, listas de casa, decisiones y proyectos en tarjetas que cualquier persona entiende y que ninguna IA malinterpreta.</p>
-    <p class="lead tech-only">Referencia normativa y práctica consolidada desde <code>SPEC.es.md</code>, <code>EBNF.md</code>, <code>schema-v12.lnd</code> y el motor Go 1.27 (<code>paquidermus-core/internal/lnd</code>): gramática única, registro tipado, criptografía <code>@baul</code>, firmas pre-contenido, proyección <code>evaporar_en:</code>, <code>emit-plan</code>, forense OCR, deltas, MCP ciego y catálogo completo de códigos <code>LND-*</code>.</p>
-    <p class="lead" style="margin-top:.35rem;font-size:.94rem;color:#a9bbd8" id="lead-all">Desde una lista de compras hasta rotación ciega de llaves en producción, auditoría forense OCR o sincronización rural por radio LoRa: todo sobre un único archivo de texto plano UTF-8 sin JSON, YAML ni Markdown auxiliares.</p>
+  <div class="inner hero-split">
+    <div>
+      <span class="eyebrow">LANDDY .lnd · Formato abierto · es / en / zh · 100 % Offline</span>
+      <h1>Tus notas, decisiones y reglas en un solo archivo que <em>tú y tu IA entienden igual</em></h1>
+      <p class="lead vibe-only">¿Cansado de perder cosas entre PDFs, chats y carpetas? Imagina tarjetas simples de texto que abres en cualquier teléfono y que tu asistente lee al instante sin inventar datos ni ver tus contraseñas.</p>
+      <p class="lead tech-only">Referencia consolidada de <code>lnd-1.2</code> (<code>SPEC.es.md</code>, <code>EBNF.md</code>, <code>schema-v12.lnd</code> y motor Go 1.27): gramática única, atributos tipados <code>ext:</code>, cifrado <code>@baul</code>, firmas pre-contenido, proyección <code>evaporar_en:</code>, <code>emit-plan</code>, forense OCR, deltas, MCP ciego y catálogo <code>LND-*</code>.</p>
+      <p class="lead" style="margin-top:.38rem;font-size:.94rem;color:#a9bbd8" id="lead-all">Piensa en un formato tan simple como un bloc de notas, pero capaz de guardar desde la garantía de tu lavadora hasta la rotación segura de claves de un servidor — sin depender de ninguna app ni de la nube.</p>
 
-    <div class="controls-row">
-      <div class="mode-bar" role="tablist" aria-label="Nivel de lectura">
-        <button type="button" data-mode="all" class="active">📖 Completo</button>
-        <button type="button" data-mode="vibe">✨ Novatos / Vibecoders</button>
-        <button type="button" data-mode="tech">⚙️ Técnico Avanzado</button>
+      <div class="controls-row">
+        <div class="mode-bar" role="tablist" aria-label="Nivel de lectura">
+          <button type="button" data-mode="all" class="active">📖 Completo</button>
+          <button type="button" data-mode="vibe">✨ Para empezar</button>
+          <button type="button" data-mode="tech">⚙️ Técnico</button>
+        </div>
+        <span class="badge b-ok">✓ CSP estricta</span>
+        <span class="badge b-tl">✓ Sin red</span>
+        <span class="badge b-pu">✓ Laboratorio en vivo</span>
       </div>
-      <span class="badge b-ok">✓ CSP default-src 'none'</span>
-      <span class="badge b-tl">✓ Sin red ni telemetría</span>
-      <span class="badge b-pu">✓ Laboratorio interactivo local</span>
     </div>
 
+    <div class="story-card" aria-label="Ejemplo interactivo según tu perfil">
+      <div style="font-size:.74rem;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.38rem">Prueba cómo se ve para ti</div>
+      <div class="persona-bar" id="hero-personas">
+        <button class="persona-btn active" type="button" data-p="hogar">🏠 En casa</button>
+        <button class="persona-btn" type="button" data-p="creador">✨ Creador</button>
+        <button class="persona-btn" type="button" data-p="dev">💻 Programador</button>
+        <button class="persona-btn" type="button" data-p="empresa">🏢 Equipo</button>
+      </div>
+      <pre id="hero-demo-code">@entidad mascota-luna
+nombre: Luna
+evaporar_en: vista_visitas
+
+Próxima vacuna: 14 de marzo de 2027.
+Veterinaria: Dr. Pérez · 099-123-4567.
+@@</pre>
+      <div id="hero-demo-caption" style="font-size:.79rem;color:#b8c7e0;margin-top:.45rem">→ Le preguntas a tu IA «¿cuándo le toca la vacuna a Luna?» y te responde la fecha exacta sin buscar entre PDFs.</div>
+    </div>
+  </div>
+  <div class="inner">
     <div class="kpi-strip">
       <div class="kpi"><strong>37+</strong><span>tipos de bloque oficiales</span></div>
       <div class="kpi"><strong>5</strong><span>extensiones <code>ext:</code> aditivas</span></div>
@@ -973,13 +1014,13 @@ titulo: Corrección OCR sin borrar evidencia
   </div>
 </section>
 
-<!-- 11 RECOVECOS Y TRAMPAS -->
+<!-- 11 DETALLES FINOS Y CASOS BORDE -->
 <section class="sec" id="recovecos">
   <div class="inner">
     <div class="sec-head">
-      <span class="sec-tag">11 · Gotchas reales</span>
-      <h2>Recovecos, trampas conocidas y detalles sutiles</h2>
-      <p class="sub">Lo que normalmente descubres a base de golpes — aquí recopilado directo del código del validador.</p>
+      <span class="sec-tag">11 · Qué conviene saber</span>
+      <h2>Detalles finos y casos borde</h2>
+      <p class="sub">Reglas sutiles que evitan sorpresas al escribir documentos, validarlos en modo estricto o integrarlos con agentes.</p>
     </div>
 
     <div class="grid2">
@@ -1297,6 +1338,58 @@ titulo: Corrección OCR sin borrar evidencia
 <script>
 (function(){
   "use strict";
+
+  // Hero interactive persona preview
+  const HERO_DEMOS = {
+    hogar: {
+      code: `@entidad mascota-luna
+nombre: Luna
+evaporar_en: vista_visitas
+
+Próxima vacuna: 14 de marzo de 2027.
+Veterinaria: Dr. Pérez · 099-123-4567.
+@@`,
+      cap: "→ Le preguntas a tu IA «¿cuándo le toca la vacuna a Luna?» y te responde la fecha exacta sin buscar entre PDFs."
+    },
+    creador: {
+      code: `@experiencia e-tipografia
+origen: rediseño-landing
+leccion: Usar máximo 2 fuentes mejora legibilidad móvil.
+usos: 4
+@@`,
+      cap: "→ Guardas una lección que funcionó una vez y tu asistente la recuerda automáticamente en cada proyecto nuevo."
+    },
+    dev: {
+      code: `@decision d-cache
+pregunta: ¿SQLite local o servicio externo?
+opciones: SQLite embebido · Redis externo
+elegida: SQLite embebido
+estado: decidida
+reabrir_si: superamos 5 000 escrituras/segundo
+@@`,
+      cap: "→ Las decisiones técnicas no se pierden en chats viejos: cada una dice qué se eligió y cuándo toca revisarla."
+    },
+    empresa: {
+      code: `@baul b-cred-prod
+handle_id: vault://pagos/webhook-key
+desbloqueo: yubikey_piv
+politica_aad: host=api.pagos;method=POST;ttl=120
+header_hmac_sha256: <sello-64-hex>
+@@`,
+      cap: "→ Tu agente opera sobre producción usando un identificador opaco, sin ver jamás la clave ni escribirla en logs."
+    }
+  };
+  document.querySelectorAll("#hero-personas .persona-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#hero-personas .persona-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      const d = HERO_DEMOS[b.dataset.p];
+      if (d) {
+        document.getElementById("hero-demo-code").textContent = d.code;
+        document.getElementById("hero-demo-caption").textContent = d.cap;
+      }
+    });
+  });
 
   // Reading progress bar
   const prog = document.getElementById("progress");
