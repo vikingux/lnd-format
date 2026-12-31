@@ -12,6 +12,8 @@ Uso:
   python3 lnd_check.py --format json archivo.lnd       # alias de --json
   python3 lnd_check.py --estricto archivo.lnd          # avisos (y LND-SYN-004) cuentan como error
   python3 lnd_check.py --strict archivo.lnd            # alias de --estricto
+  python3 lnd_check.py --estricto-nuevo archivo.lnd    # trinquete: perdona la deuda congelada en .lnd-baseline
+                                                       # (solo si el sha256 no cambió) y bloquea lo nuevo o tocado
   python3 lnd_check.py --dlp archivo.lnd               # gancho opcional DLP vía lacuna (LND-SEC-007)
   python3 lnd_check.py --lang en archivo.lnd           # mensajes en es, en o zh (por defecto: el idioma de las claves del archivo)
   python3 lnd_check.py --links CARPETA                 # resuelve @(doc-id#bloque) entre todos los .lnd de la carpeta
@@ -839,10 +841,47 @@ def links(carpeta):
     return out
 
 
+def _en_baseline(archivo, raiz=None):
+    """True si el archivo está congelado en .lnd-baseline (deuda heredada).
+
+    Congelado = está en el baseline **y su sha256 sigue siendo el mismo**. Si
+    el archivo se tocó, deja de estar congelado y cuenta entero: así el
+    trinquete muerde también al que edita un documento legacy y le añade deuda.
+    Si no hay baseline, no hay trinquete: el archivo cuenta entero (fail-closed).
+    """
+    p = pathlib.Path(archivo).resolve()
+    try:
+        huella = hashlib.sha256(p.read_bytes()).hexdigest()
+    except OSError:
+        return False
+    for d in [p.parent, *p.parent.parents]:
+        b = d / ".lnd-baseline"
+        if b.exists():
+            try:
+                datos = json.loads(b.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                return False
+            try:
+                rel = str(p.relative_to(d))
+            except ValueError:
+                return False
+            meta = (datos.get("archivos") or {}).get(rel)
+            if not meta:
+                return False
+            return meta.get("sha256") == huella
+    return False
+
+
 def main(argv):
     argv = list(argv)
     as_json = "--json" in argv
     estricto = "--estricto" in argv or "--strict" in argv
+    # --estricto-nuevo: el trinquete. En archivos congelados en .lnd-baseline los
+    # avisos no cuentan (deuda heredada); en el resto, si. Ver lnd_baseline.py.
+    estricto_nuevo = "--estricto-nuevo" in argv
+    if estricto_nuevo:
+        estricto = True
+        argv = [a for a in argv if a != "--estricto-nuevo"]
     dlp = "--dlp" in argv
     if "--format" in argv:
         i = argv.index("--format")
@@ -890,8 +929,17 @@ def main(argv):
             except OSError as e:
                 print(f"{f}: no se pudo leer ({e})", file=sys.stderr); return 2
             doc, D = check(src, dlp=dlp, hmac_key=hmac_key)
-            e = sum(1 for x in D if x["nivel"] == "error" or (estricto and (x["nivel"] == "aviso" or x["codigo"] == "LND-SYN-004")))
-            out.append({"archivo": f, "claves": doc["claves"], "bloques": sum(1 for b in doc["items"] if b["tipo"] != "md"), "errores": e, "diagnosticos": D, "lang": lang or doc["claves"]})
+            congelado = estricto_nuevo and _en_baseline(f)
+            e = sum(
+                1 for x in D
+                if x["nivel"] == "error"
+                or (estricto and not congelado and (x["nivel"] == "aviso" or x["codigo"] == "LND-SYN-004"))
+            )
+            # errores y avisos van separados: el validador distingue lo que
+            # bloquea de lo que informa, y el trinquete solo perdona los avisos
+            # de archivos congelados (nunca un error).
+            avisos = sum(1 for x in D if x["nivel"] in ("aviso", "info"))
+            out.append({"archivo": f, "claves": doc["claves"], "bloques": sum(1 for b in doc["items"] if b["tipo"] != "md"), "errores": e, "avisos": avisos, "diagnosticos": D, "lang": lang or doc["claves"]})
     errs = sum(r["errores"] for r in out)
     for r in out:
         for x in r["diagnosticos"]:
@@ -903,10 +951,10 @@ def main(argv):
         print(json.dumps(out, ensure_ascii=False, indent=1))
     else:
         for r in out:
-            lg = r["lang"]; NV = NIVEL.get(lg, {}); res = {"es": "{b} bloques · {e} errores", "en": "{b} blocks · {e} errors", "zh": "{b} 个块 · {e} 个错误"}.get(lg, "{b} bloques · {e} errores")
+            lg = r["lang"]; NV = NIVEL.get(lg, {}); res = {"es": "{b} bloques · {e} errores · {a} avisos", "en": "{b} blocks · {e} errors · {a} warnings", "zh": "{b} 个块 · {e} 个错误 · {a} 个警告"}.get(lg, "{b} bloques · {e} errores · {a} avisos")
             for x in r["diagnosticos"]:
                 print(f"{r['archivo']}:{x['linea']}: {NV.get(x['nivel'], x['nivel'])} {x['codigo']} {x['mensaje']}")
-            print(f"{r['archivo']}: " + res.format(b=r["bloques"], e=r["errores"]))
+            print(f"{r['archivo']}: " + res.format(b=r["bloques"], e=r["errores"], a=r["avisos"]))
     return 1 if errs else 0
 
 

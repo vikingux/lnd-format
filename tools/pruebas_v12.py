@@ -78,4 +78,32 @@ _hdoc = f"{_hpref} · hmac_sha256: {_hsig}\n{_hbody}"
 t("RFC-03: cabecera firmada válida pasa con clave HMAC", L.check(_hdoc, hmac_key=b"hk")[1] == [])
 t("RFC-03: alterar 1 carácter en cabecera firmada falla con LND-HDR-002", any(d["codigo"] == "LND-HDR-002" for d in L.check(_hdoc.replace("c1", "c2"), hmac_key=b"hk")[1]))
 t("RFC-03: cabecera firmada después de '#' falla con LND-HDR-001", any(d["codigo"] == "LND-HDR-001" for d in L.check("# T\n" + _hdoc, hmac_key=b"hk")[1]))
+# ---- trinquete del baseline (--estricto-nuevo) ----
+import json as _js, pathlib as _pl, subprocess as _sp, sys as _sys, tempfile as _tf
+_val = str(_pl.Path(L.__file__).parent / "lnd_check_v12.py")
+_legacy = CAB + "@nota n1\ntitulo: Deuda heredada\nseccion: 1\n@@\n"   # «seccion» es clave sin registrar
+
+
+def _baseline_run(raiz, archivo):
+    r = _sp.run([_sys.executable, _val, "--estricto-nuevo", "--json", str(archivo)],
+                capture_output=True, text=True)
+    datos = _js.loads(r.stdout)
+    return sum(x["errores"] for x in datos)
+
+
+with _tf.TemporaryDirectory() as _td:
+    raiz = _pl.Path(_td)
+    congelado = raiz / "viejo.lnd"
+    congelado.write_text(_legacy, encoding="utf-8")
+    t("RFC-04: sin baseline, --estricto-nuevo cuenta los avisos", _baseline_run(raiz, congelado) == 1)
+    import hashlib as _h2
+    base = {"version": 1, "corte": "2026-12-31", "archivos": {
+        "viejo.lnd": {"sha256": _h2.sha256(congelado.read_bytes()).hexdigest(), "estricto": 1}}}
+    (raiz / ".lnd-baseline").write_text(_js.dumps(base), encoding="utf-8")
+    t("RFC-04: congelado en el baseline, --estricto-nuevo perdona la deuda", _baseline_run(raiz, congelado) == 0)
+    congelado.write_text(_legacy + "\n", encoding="utf-8")
+    t("RFC-04: congelado pero tocado (sha cambia) vuelve a contar la deuda", _baseline_run(raiz, congelado) == 1)
+    nuevo = raiz / "nuevo.lnd"
+    nuevo.write_text(_legacy, encoding="utf-8")
+    t("RFC-04: archivo nuevo con la misma deuda no se perdona", _baseline_run(raiz, nuevo) == 1)
 print(f"{ok} pruebas ok")
