@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/paquidermus-logo-800.png" alt="Paquito, el elefante de Paquidermus, dentro de un hexágono, con el texto Paquidermus" width="340">
+</p>
+
 # LANDDY `.lnd` (`lnd-1.2`)
 
 [![Licencia: Apache-2.0](https://img.shields.io/badge/licencia-Apache--2.0-2ed3c6)](LICENSE)
@@ -8,6 +12,7 @@ Un **único formato de texto plano UTF-8** que personas e inteligencias artifici
 
 - **Inicio rápido interactivo (Para empezar y Técnico, offline, CSP estricta):** [index.html](index.html)
 - **Enciclopedia autodocumental completa (todos los bloques, CLI, skills, laboratorio en vivo, casos borde e ideas):** [landdy-onepage.html](landdy-onepage.html)
+- **Plan SaaS Lean y Docker Studio (en el workspace padre):** [`../plan-saas-lean/00-MAPA-LEAN.lnd`](../plan-saas-lean/00-MAPA-LEAN.lnd) · [`../landdy-saas/`](../landdy-saas/) · `lnd render` (Apache-2.0)
 - **Visor en navegador:** [conocimiento-wiki](https://github.com/vikingux/conocimiento-wiki)
 
 ## Ejemplo en 5 segundos

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/paquidermus-logo-800.png" alt="Paquito, el elefante de Paquidermus, dentro de un hexágono, con el texto Paquidermus" width="340">
+</p>
+
 # LANDDY `.lnd` (`lnd-1.2`)
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-2ed3c6)](LICENSE)
@@ -59,6 +63,8 @@ Invoice stored in home/invoices/washer.pdf.
 ```sh
 # Recommended (Go 1.27 CLI from paquidermus-core / paquidermus-index)
 lnd validate --strict examples/en/hello.lnd
+lnd render prompt
+lnd render specstream examples/es/rotacion-claves-infra.lnd
 lnd emit-plan examples/es/rotacion-claves-infra.lnd
 lnd project --perfil vista_ninos examples/es/estudio-y-viaje-familiar.lnd
 

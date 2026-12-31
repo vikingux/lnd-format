@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/paquidermus-logo-800.png" alt="Paquito, el elefante de Paquidermus, dentro de un hexágono, con el texto Paquidermus" width="340">
+</p>
+
 # LANDDY `.lnd`（`lnd-1.2`）
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-2ed3c6)](LICENSE)
@@ -58,8 +62,9 @@
 ## 验证命令
 
 ```sh
-# 推荐：使用 Go 1.27 的 lnd CLI（paquidermus-core / paquidermus-index）
+# 推荐：使用 Go 1.27 的 lnd CLI（paquidermus-core / paquidermus-index，含 Apache-2.0 的 lnd render）
 lnd validate --strict examples/zh-CN/hello.lnd
+lnd render prompt
 lnd emit-plan examples/es/rotacion-claves-infra.lnd
 lnd project --perfil vista_ninos examples/es/estudio-y-viaje-familiar.lnd
 
