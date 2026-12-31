@@ -231,6 +231,31 @@ header_hmac_sha256: &lt;64-hex&gt;
     <p style="font-size:.78rem;color:var(--muted);margin-top:.45rem">*Las cifras de los 5 primeros provienen de reportes públicos de cada proveedor en la nube; Paquidermus muestra únicamente sus mediciones locales reproducibles en Go 1.27.</p>
   </section>
 
+  <section id="locomo">
+    <h2>Medido en LoCoMo (2026-12-31): Paquidermus contra el suelo honesto</h2>
+    <p class="sub">Dataset público <a href="https://github.com/snap-research/locomo">snap-research/locomo</a> (<code>locomo10.json</code>): 10 conversaciones, 272 sesiones, 1 982 preguntas con su <code>evidence</code>. Convertido a <code>.lnd</code> (un bloque por sesión) y medida la <strong>recuperación</strong>, que es lo que Paquidermus hace.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Método</th><th style="text-align:right">Recall@5</th><th style="text-align:right">Recall@10</th><th style="text-align:right">Latencia</th><th>Cómo</th></tr></thead>
+        <tbody>
+          <tr><td>Azar (5 de 272 sesiones)</td><td style="text-align:right">1,8 %</td><td style="text-align:right">3,7 %</td><td style="text-align:right">—</td><td>referencia</td></tr>
+          <tr><td>BM25 ingenuo de las palabras de la pregunta</td><td style="text-align:right">79,9 %</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td>sin índice, <code>baseline.py</code></td></tr>
+          <tr class="row-pq"><td><strong>Paquidermus <code>--keyword</code> (FTS5/BM25)</strong></td><td style="text-align:right" class="c-win">81,8 %</td><td style="text-align:right" class="c-win">87,2 %</td><td style="text-align:right" class="c-win">47 ms ★</td><td><code>locomo_runner.py --k 5</code></td></tr>
+          <tr><td>Paquidermus híbrido (BM25 + e5-small 384d)</td><td style="text-align:right">79,1 %</td><td style="text-align:right">—</td><td style="text-align:right">91 ms</td><td>con <code>paquidermus-vec</code></td></tr>
+          <tr><td>Leer las 272 sesiones enteras</td><td style="text-align:right">100 %</td><td style="text-align:right">100 %</td><td style="text-align:right">—</td><td>el coste es 272 bloques, no 5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:.45rem">
+      <strong>Lo que este número es y lo que no:</strong> Paquidermus no responde, así que se mide si el bloque que hacía falta
+      está en el top-k, no la precisión de una respuesta con un LLM juez (que es lo que publican Mem0 ~92,5 %, Zep ~94,7 % o
+      agentmemory 89,5 %). No son comparables. Por categoría: hechos de un turno 43,6 %, tiempo y fechas 81,0 %, inferencia 50,0 %,
+      multi-turno 93,0 %, adversarial 91,9 %. El híbrido <strong>baja el recall</strong> aquí porque un solo vector de 384d por sesión
+      entera la aplasta; es un dato medido, no una promesa. Guion y resultados: <code>bench/</code> en el repo
+      <code>paquidermus-index</code> y <code>RESULTADOS-LOCOMO.lnd</code>.
+    </p>
+  </section>
+
   <section id="ejemplos">
     <h2>Explora los ejemplos y la referencia completa</h2>
     <div class="grid3">
